@@ -19,8 +19,3 @@ Thumbs.db
 
 # misc
 *.log
-static/pagefind/
-
-# Browser test artifacts
-playwright-report/
-test-results/

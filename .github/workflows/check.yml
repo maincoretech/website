@@ -13,8 +13,6 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/node_modules/.cache/ms-playwright
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,13 +23,3 @@ jobs:
           bun-version: '1.4.3'
       - run: bun install --frozen-lockfile
       - run: bun run check
-      - run: bunx playwright install --with-deps chromium webkit
-      - run: bun run test:browser
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: browser-test-results
-          path: |
-            playwright-report/
-            test-results/
-          retention-days: 7

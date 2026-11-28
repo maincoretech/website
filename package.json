@@ -1,6 +1,6 @@
 {
   "name": "website",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "scripts": {
     "dev": "vite dev",
@@ -8,14 +8,10 @@
     "preview": "vite preview",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --test tests/*.test.js",
-    "check:site": "node scripts/check-site.mjs",
-    "check": "bun run test && bun run build && bun run check:site",
-    "test:browser": "playwright test",
-    "check:live": "node scripts/check-live.mjs"
+    "check:site": "node scripts/check.mjs",
+    "check": "bun run build && bun run check:site"
   },
   "devDependencies": {
-    "@playwright/test": "1.64.1",
     "@sveltejs/adapter-static": "^3.0.0",
     "@sveltejs/kit": "^2.20.0",
     "@sveltejs/vite-plugin-svelte": "^5.0.0",
@@ -27,12 +23,6 @@
   },
   "type": "module",
   "dependencies": {
-    "@fontsource/inconsolata": "^5.2.8",
-    "@fontsource/lato": "^5.2.7",
-    "@fontsource/oswald": "^5.2.8",
-    "@fontsource/roboto-condensed": "^5.2.8",
-    "echarts": "^6.0.0",
-    "minisearch": "^7.2.0",
-    "three": "^0.186.1"
+    "minisearch": "^7.2.0"
   }
 }

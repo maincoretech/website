@@ -1,23 +1,18 @@
 export const prerender = true;
 
-import { siteConfig } from '$lib/siteConfig.js';
-import { docs } from '$lib/docs/projects.js';
-import { blogPosts, newsPosts } from '$lib/site/content.js';
+import { siteOrigin } from '$lib/site/config.js';
+import { navigationLinks } from '$lib/site/navigation.js';
+import { posts } from '$lib/blog/posts.js';
 
 /**
  * Sitemap XML — 自动扫描所有页面和博客
  */
 export function GET() {
-  const base = `https://${siteConfig.domain}`;
-
-  const pages = ['/', '/works', '/product', '/product/keine', '/product/hakutaku', '/blog', '/about'];
-
-  const contentUrls = [...newsPosts.items, ...docs, ...blogPosts.items].map(({ href }) => href);
-  const urls = [...pages, '/docs', '/download/keine', '/archive/news', ...contentUrls];
+  const urls = ['/', ...[...navigationLinks, ...posts].map(({ href }) => href)];
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${base}${u}</loc></url>`).join('\n')}
+${urls.map((path) => `  <url><loc>${siteOrigin}${path}</loc></url>`).join('\n')}
 </urlset>
 `;
 

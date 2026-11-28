@@ -8,9 +8,7 @@ import { compile } from 'mdsvex';
 const buildTime = (process.env.MAINCORE_BUILD_TIME ??= new Date().toISOString());
 const metadataQuery = '?post-metadata';
 const metadataPrefix = '\0maincore-post-metadata:';
-const markdownDirectories = ['posts', 'news'].map((name) =>
-  normalizePath(fileURLToPath(new URL(`./src/lib/${name}/`, import.meta.url)))
-);
+const postDirectory = normalizePath(fileURLToPath(new URL('./src/lib/blog/posts/', import.meta.url)));
 const metadataId = (path) => metadataPrefix + path + '.js';
 
 export default defineConfig({
@@ -26,7 +24,7 @@ export default defineConfig({
       async load(id) {
         if (!id.startsWith(metadataPrefix)) return;
         const path = id.slice(metadataPrefix.length, -'.js'.length);
-        if (!markdownDirectories.some((dir) => path.startsWith(dir) && /^[^/\\]+\.md$/.test(path.slice(dir.length))))
+        if (!path.startsWith(postDirectory) || !/^[^/\\]+\.md$/.test(path.slice(postDirectory.length)))
           return;
         this.addWatchFile(path);
         const source = await readFile(path, 'utf8');

@@ -1,15 +1,16 @@
 import { mdsvex } from 'mdsvex';
 import adapter from '@sveltejs/adapter-static';
-import remarkComponents from './src/lib/markdown/remark-components.js';
-import remarkDocs from './src/lib/markdown/remark-docs.js';
+import highlight from './src/lib/blog/markdown/highlight.js';
+import wrapTables from './src/lib/blog/markdown/tables.js';
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
-  extensions: ['.svelte', '.md', '.svx'],
+  extensions: ['.svelte', '.md'],
   preprocess: [
     mdsvex({
-      extensions: ['.md', '.svx'],
-      remarkPlugins: [remarkDocs, remarkComponents]
+      extensions: ['.md'],
+      highlight: { alias: { sh: 'bash' }, highlighter: highlight },
+      rehypePlugins: [wrapTables]
     })
   ],
   kit: {
