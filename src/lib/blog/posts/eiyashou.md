@@ -99,7 +99,8 @@ characters:
 
 一个 `.shou` 里可以有多个 `scene id { ... }`，Loader 会递归读取 `scripts/**/*.shou`。每个 scene 在工程内用唯一的 ID。剧本从 `script.entry` 指定的 scene 开始，所以文件想怎么分、入口文件叫什么都可以，也不用写 `import`。
 
-一行可以写一句，也可以写几句，语句之间用逗号，最后一个逗号可省。`//` 写行注释，`/* ... */` 写块注释。调用命令时位置参数在前，后面才是 `name: value` 形式的命名参数。写错字段名或重复传参会报错。
+一行内可以写多句，语句之间用逗号分割。
+`//` 用于行注释，`/* ... */` 用于块注释。调用命令时应当位置参数在前，后面才是 `name: value` 形式的命名参数。注意请勿写错字段名或重复传参。
 
 | 写法                                          | 含义                                            |
 | --------------------------------------------- | ----------------------------------------------- |
@@ -108,13 +109,33 @@ characters:
 | `rin: "对白", voice_id`                       | 在对白后关联一条 `voices` 资源                  |
 | `"文字", concat: true, inherit_speaker: true` | 拼接上一句并沿用上一句角色                      |
 | `@arrival rin: "对白"`                        | 给对白、旁白或选择项稳定源 ID；全项目不得重复   |
-| `"等一下[wait=500]继续"`                      | 打字中暂停 500 毫秒；相邻标记累加，不占文字位置 |
+| `"等一下[wait=500]继续"`                       | 打字到标记时暂停 500 毫秒                        |
+| `"等一下[wait]继续"`                           | 打字到标记时暂停，等玩家推进后显示后半句          |
 | `"数量 ${count}"`                             | 仅在对白、旁白、选择项文本中插入纯表达式        |
 | `"字面量 /${count}"`                          | 用 `/${` 显示原样的 `${`，不做插值              |
 
-变量用 `let` 起名，每个名字在工程里只声明一次。重走那句 `let` 时，已经初始化的值会继续保留。变量可用 `bool`、`int`、`float`、`string`，也可以是同一种元素的列表。要从空列表开始，用 `list(bool)`、`list(int)`、`list(float)` 或 `list(string)`。
+场景自己的变量用 `let`。`if`、`loop` 和选项体共用所在场景的作用域。每个场景都可以有自己的 `enabled`，每个名字在同一场景里只声明一次。
 
-普通字符串用双引号，支持 `\"`、`\\`、`\n`、`\r`、`\t` 这些转义。插值留给对白等支持的文字位置，普通命令参数和变量值里的字符串不解析插值。
+跨场景共享的变量用 `public let`，名字在工程里唯一。其他场景要等声明执行后才能读写。场景变量和共享变量同名时，当前场景优先使用自己的变量。两种声明都只初始化一次，重返场景时保留已有的值。
+
+```shou
+scene start {
+  public let trust = 0,
+  let enabled = false,
+  enabled = not enabled,
+  goto(hallway)
+}
+
+scene hallway {
+  let enabled = false,
+  trust += 1,
+  "信任度：${trust}，走廊开关：${enabled}。"
+}
+```
+
+变量可用 `bool`、`int`、`float`、`string`，也可以是同一种元素的列表。要从空列表开始，用 `list(bool)`、`list(int)`、`list(float)` 或 `list(string)`。
+
+用双引号包裹普通字符串，支持 `\"`、`\\`、`\n`、`\r`、`\t` 这些转义。插值留给对白等支持的文字位置，普通命令参数和变量值里的字符串不解析插值。
 
 ```shou
 let names = ["凛", "澪"],
@@ -171,11 +192,12 @@ sprite(rin_stage, rin_smile, position: right),
 rin: { "先看这里。", "然后再决定。" }
 ```
 
-一句话的尾部有四个选项。`volume` 调语音音量，范围 0–1，默认 1。`concat` 拼到前一句，`auto` 让这一句自动继续，`inherit_speaker` 沿用前一句的说话人，三项默认都关闭。全局自动播放另外用 `playback.auto`。
+对白尾部的 `volume` 调语音音量，范围 0–1，默认 1。`auto: true` 让这句显示完后自动继续。省略角色名的句子可以加 `inherit_speaker: true`，沿用前句的角色名和颜色。全局自动播放用 `playback.auto`。
+
+同一句想分两次显示时，在文字中间加 `[wait]`。玩家推进后，后半句接着显示在原来的对话框里。
 
 ```shou
-rin: "我想说……", auto: true,
-"其实很高兴见到你。", concat: true, inherit_speaker: true
+rin: "我想说……[wait]其实很高兴见到你。"
 ```
 
 要换文字的呈现方式、显示状态或段落动画，可以从这几条试起。
@@ -365,7 +387,7 @@ scene.parallax(amplitude_percent: 5, scale: 1.1),
 scene.parallax.stop()
 ```
 
-`inherit_speaker` 或没有角色的 `concat` 会沿用上一句的焦点。只想临时改下一句的焦点，可以先写 `sprite.focus(...)`。`objects.yaml` 里的运行时别名由 Loader 处理。
+没有显式角色的句子加 `inherit_speaker: true` 后也会沿用上一句的焦点。只想临时改下一句的焦点，可以先写 `sprite.focus(...)`。`objects.yaml` 里的运行时别名由 Loader 处理。
 
 ### 眨眼与说话部件
 
@@ -475,7 +497,7 @@ stage.animate(opening, duration: 2s, repeat: 1, playback_rate: 1, blocking: true
 
 ## 音效、视频、粒子
 
-一声门响、持续的雨声都用 `se`。雨声需要写 `loop: true` 并给实例一个 `id`，旧的 `se.loop` 已合并。音乐用 `bgm`，要停止对应播放可写 `none`。视频默认全屏，想混在场景里播时用 `mixed`。
+一声门响、持续的雨声都用 `se`。循环音效要写 `loop: true` 并给实例一个 `id`。音乐用 `bgm`，停止音乐用 `bgm(none)`。视频默认全屏，需要在场景里叠播时用 `mixed`。
 
 ```shou
 bgm(theme, volume: 0.7, fade: 500ms, loop: true),
@@ -490,12 +512,12 @@ video.stop(op, fade: 300ms),
 bgm(none, fade: 500ms)
 ```
 
-`video(opening)` 是全屏、播一遍、等结束的简写。`se` 默认只播一次，就算给了 `id` 也是如此。用 `se.stop(id)` 停一项声音。`se.stop(*, fade: 300ms)` 和 `se(none, fade: 300ms)` 淡出所有音效，写 `se(none, id: rain_loop, fade: 300ms)` 则只停那场雨。省略 `fade` 或写 `0ms` 会立即停。`video.stop(*)` 停全部视频，粒子可以按实例关，也可以清空图层。
+`video(opening)` 是全屏、播一遍、等结束的简写。`se` 默认只播一次，就算给了 `id` 也是如此。用 `se.stop(id)` 停一项声音。`se.stop(*, fade: 300ms)` 淡出所有音效，`se.stop(rain_loop, fade: 300ms)` 只淡出并停止那场雨。省略 `fade` 或写 `0ms` 会立即停。`video.stop(*)` 停全部视频，粒子可以按实例关，也可以清空图层。
 
 ```shou
 video(opening, skippable: true),
-se(none, id: rain_loop, fade: 300ms),
-se(none, fade: 300ms)
+se.stop(rain_loop, fade: 300ms),
+se.stop(*, fade: 300ms)
 ```
 
 ```shou
@@ -534,7 +556,7 @@ input.request(player_age, type: number, title: "年龄", min_value: 0, max_value
 input.request(agreed, type: bool, title: "同意吗？", true_text: "同意", false_text: "再想想")
 ```
 
-要调出游戏自己的界面，可以选 `title`、`save`、`load`、`settings`、`history`、`gallery` 或 `input` 槽位。要让确认框的结果进入分支，先声明一个变量再传给它。
+要调出游戏自己的界面，可以选 `title`、`save`、`load`、`settings`、`history`、`gallery` 或 `input` 槽位。确认框的 `result` 接收一个已初始化的布尔变量。确认时写 `true`，取消时写 `false`。
 
 ```shou
 let confirmed = false,
@@ -545,7 +567,7 @@ playback.auto(false),
 screen.film(true),
 screen.curtain.show(color: rgba(0, 0, 0, 1), duration: 300ms),
 screen.curtain.hide(color: rgba(0, 0, 0, 0), duration: 300ms),
-gallery.unlock(cg, room, name: "雨后的房间")
+extra.unlock(cg, room, name: "雨后的房间")
 ```
 
 只需通知玩家时，`ui.message` 也可用 `alert`。图和音乐的画廊解锁分别写 `cg` 和 `bgm`。知道下一幕要用到某个资源，也可以提前告诉加载器。
@@ -783,8 +805,8 @@ stage.animate(detail, duration: 1s, repeat: 1, infinite: false, playback_rate: 1
 | 写法                                       | 用例                                | 命名参数与约束                                                                                               |
 | ------------------------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `bgm(theme)` / `bgm(none)`                 | 播放、换曲或停止 BGM                | `volume`、`fade`、`loop`；默认音量 1、淡变 0ms、循环 true                                                    |
-| `se(bell)` / `se(none)`                    | 播放单次音效 / 停止音效             | `volume`、`id`、`loop`、`fade`、`fade_out`；默认音量 1、非循环、淡变 0ms；`none` 可按 ID 或全局停止          |
-| `se(rain, id: rain_loop, loop: true)`      | 开始带实例 ID 的循环音效            | `volume`、`fade`；必须有 `id`，不能用 `none`，不能提供 `fade_out`                                            |
+| `se(bell)`                               | 播放单次音效                        | `volume`、`id`、`loop`、`fade`、`fade_out`；默认音量 1、非循环、淡变 0ms |
+| `se(rain, id: rain_loop, loop: true)`      | 开始带实例 ID 的循环音效            | `volume`、`fade`；必须有 `id`，不能提供 `fade_out`                                            |
 | `se.stop(rain_loop)` / `se.stop(*)`        | 按 ID 停止 / 停止全部单次与循环音效 | `fade`；全局停止也接受淡出                                                                                   |
 | `vocal.play(rin_hello)` / `vocal.stop()`   | 播放或停止语音                      | `volume` 仅用于 `vocal.play`                                                                                 |
 | `video(opening)`                           | 全屏非循环视频，等待播放结束或跳过  | `skippable`；不接受 `loop`、`wait`                                                                           |
@@ -794,7 +816,7 @@ stage.animate(detail, duration: 1s, repeat: 1, infinite: false, playback_rate: 1
 | `particle.hide(snow)` / `particle.hide(*)` | 隐藏单个或全部粒子                  | `duration`                                                                                                   |
 | `particle.layers.clear()`                  | 清空粒子图层                        | 无                                                                                                           |
 
-音量和 `video.play` 的 `alpha` 都在 0–1 之间。视频默认 `fullscreen`，也可选 `mixed`。默认值是 `loop: false`、`muted: false`、`alpha: 1`、`skippable: true`、`wait: true`。`wait` 决定要不要等视频播完，`skippable` 决定玩家能不能跳过。
+音量和 `video.play` 的 `alpha` 都在 0–1 之间。视频默认 `fullscreen`，也可选 `mixed`。默认值是 `loop: false`、`muted: false`、`alpha: 1`、`skippable: true`。非循环默认 `wait: true`，循环默认 `wait: false`。`loop: true` 和 `wait: true` 同用会报错。`skippable` 决定玩家能不能跳过。
 
 `particle.show` 的 `count` 能填 0–65535 的整数。写 0 用预设密度，实际渲染时每个发射器最多 256 个粒子。`texture` 从 `assets.yaml` 的 `particles` 里选。明确命名的内建预设有 `LIGHT_SNOW`、`MODERATE_SNOW`、`HEAVY_SNOW`、`LIGHT_RAIN`、`MODERATE_RAIN`、`HEAVY_RAIN`、`FIREFLY` 和 `FALLEN_LEAVES`。预设名称和纹理 ID 分别传。其他名字按雪、雨、萤火或叶片等关键词匹配，没匹配上就用环境粒子。
 
@@ -829,10 +851,10 @@ particle.hide(*, duration: 300ms)
 | `playback.auto(true)`                                                                              | 开启或关闭自动播放             | 无                                                                                 |
 | `screen.film(true)`                                                                                | 开启或关闭胶片模式             | 无                                                                                 |
 | `screen.curtain.show()` / `screen.curtain.hide()`                                                  | 遮帘显隐                       | `color`、`duration`                                                                |
-| `gallery.unlock(cg, room, name: "雨后的房间")`                                                     | 解锁 CG 或 BGM                 | `name` **必填**；第一个参数只能是 `cg` 或 `bgm`                                    |
+| `extra.unlock(cg, room, name: "雨后的房间")`                                                     | 解锁 CG 或 BGM                 | `name` **必填**；第一个参数只能是 `cg` 或 `bgm`                                    |
 | `assets.loading() { resource(room, kind: background) }`                                            | 配置资源预加载策略             | `mode`、`lookahead`、`blocking`；子项 `resource(asset, kind: background / figure)` |
 
-`input.request` 最简单的写法只传变量名，类型默认 `string`，其他值用引擎默认值。可选项有 `type`、`title`、`description`、`placeholder`、`confirm_text`、`required_text`、`required`、`min_length`、`max_length`、`min_value`、`max_value`、`step`、`true_text`、`false_text`。根据 `string`、`number` 或 `bool` 选择对应边界，`step` 要大于 0，下界不能大于上界。先用 `let` 声明接收结果的变量。`ui.message` 的第一参数为 `alert` 或 `confirm`，`result` 也指向已声明变量。
+`input.request` 最简单的写法只传变量名，类型默认 `string`，其他值用引擎默认值。可选项有 `type`、`title`、`description`、`placeholder`、`confirm_text`、`required_text`、`required`、`min_length`、`max_length`、`min_value`、`max_value`、`step`、`true_text`、`false_text`。根据 `string`、`number` 或 `bool` 选择对应边界，`step` 要大于 0，下界不能大于上界。先初始化接收结果的变量。`string` 写入字符串，`number` 写入数字变量，`bool` 写入布尔变量。`ui.message` 的第一参数为 `alert` 或 `confirm`，`result` 指向已初始化的布尔变量。
 
 `ui.show` 和 `ui.hide` 能操作 `title`、`save`、`load`、`settings`、`history`、`gallery`、`input`。`assets.loading` 的 `mode` 可用 `auto` 或 `manual`，`lookahead` 填 0–65535 的整数。`resource` 的 `kind` 只接 `background` 或 `figure`。`screen.curtain` 颜色写 `rgba(r, g, b, a)`，时长照常用 `ms` 或 `s`。
 
@@ -843,7 +865,7 @@ ui.show(history),
 ui.hide(history),
 playback.auto(false),
 screen.film(false),
-gallery.unlock(bgm, theme, name: "主题曲"),
+extra.unlock(bgm, theme, name: "主题曲"),
 assets.loading(mode: auto, lookahead: 8, blocking: false) {
   resource(roof, kind: background),
   resource(rin_sad, kind: figure)
@@ -885,7 +907,7 @@ prefixes:
 | `sprite.sequence.timed(id) { frame(asset, duration: 100ms) }` | `sprite.sequence(id) { frame(asset, duration: 100ms) }`              |
 | `se.loop(rain_loop, rain, fade: 200ms)`                       | `se(rain, id: rain_loop, loop: true, fade: 200ms)`                   |
 | `camera.effect.v2(all, ...)`                                  | `camera.effect(all, ...)`；只写要修改的字段                          |
-| `input.simple(name, title: "名字", button: "确定")`           | `input.request(name, title: "名字", confirm_text: "确定")`           |
+| `input.simple(name, title: "名字", button: "确定")`           | `let name = ""` 后接 `input.request(name, title: "名字", confirm_text: "确定")` |
 | `position: right, anchor_offset: 500, y: 20`                  | `position: right(x: 500, y: 20)`；顶层 y 现在是变换偏移              |
 | `layout: viewport_height, layout_height: 0.85`                | `layout: viewport(height: 0.85)`                                     |
 | `layout: scene, layout_fit: cover, ...`                       | `layout: scene(fit: cover, ...)`                                     |
@@ -904,6 +926,17 @@ cargo dev /path/to/new-project
 `cargo migrate` 是仓库提供的 publisher-feature alias。它把适配器能够无损表达的非原生作者工程转成 Eiyashou v2。源工程只读，目标要在源目录外、尚未创建，并且父目录已经存在。打过包的工程、原生 Eiyashou 工程和就地 v1→v2 升级都不走这条路径。
 
 迁移会生成 `config.yaml`、`assets.yaml`、`characters.yaml`、`objects.yaml`、`scripts/` 和引用资源副本。剧本按源文件分组并保留控制流，适配器生成的入口或调度可以放在入口脚本。先在临时目录生成并校验，成功后才放到目标。遇到无法无损表达的命令会报错。资源复制后保持原格式，正式发行前再转 WebP 和 Opus，并验证实际媒体。
+### 更新已有的 .shou 剧本
+
+| 原写法 | 改法 |
+| --- | --- |
+| 其他场景也读写的 `let` | 改成 `public let`，确保访问前已执行声明 |
+| `se(none, fade: 300ms)` | 用 `se.stop(*, fade: 300ms)`。只停一个实例时传原来的 `id` |
+| 循环视频显式写 `wait: true` | 保留 `loop: true`，去掉 `wait: true` |
+| 显式角色后带 `inherit_speaker` | 指定角色时去掉继承选项。需要沿用前句角色时省略角色名 |
+| 输入框或确认框写入未声明的变量 | 在命令前声明并初始化变量。确认框用 `let accepted = false` |
+| `gallery.unlock(...)` | 改为 `extra.unlock(...)`，沿用原参数 |
+
 
 LetsGal v2 的 `characters.json` 用画布百分比记中心锚点的 `left` 和 `top`。迁移时，水平位置换成 `center(x: ...)`，垂直方向换成 Kēne 自下而上的偏移，再按表情、角色、全局高度的优先级扣掉半高。显示、更新和序列走同一换算，distance 缩放保留中心。v2 非中心锚点会报错。无版本的旧基线继续走旧规则，场景层则按自己的布局换算。
 
