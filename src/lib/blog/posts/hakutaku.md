@@ -5,8 +5,8 @@ author: maincore
 description: 一个游戏资源包怎样按需读取、验证来源，又怎样在更新时复用旧文件
 priority: 1
 category: tech
-titleEn: "Hakutaku v1 Asset Format"
-descriptionEn: "How Hakutaku reads assets on demand, verifies their source, and reuses unchanged files in updates."
+titleEn: 'Hakutaku v1 Asset Format'
+descriptionEn: 'How Hakutaku reads assets on demand, verifies their source, and reuses unchanged files in updates.'
 ---
 
 改了一张背景图，玩家已经下载过的语音和音乐怎么办？播放一段长音频时，要先把整包打开吗？Hakutaku v1 把发行清单和实际数据分开，这两个问题就可以分别处理。引擎或启动器仍负责下载，媒体也由引擎解码和播放。
@@ -67,11 +67,11 @@ Required 和 Deferred 分开写，每种 AccessClass 也各用自己的段写入
 
 为了看看首次读取和回头再读能差多少，当时用 Kēne 0.8.1 在 Windows 的机械硬盘上跑了一组测试。提交是 `4df5e17804d0`，用的是本文这一套 Hakutaku 后端。
 
-| 测试 | 首次访问 | 重复访问 |
-| --- | ---: | ---: |
-| Hot | 102.2 MiB/s | 849.8 MiB/s |
-| Normal | 18.3 MiB/s | 1,023.1 MiB/s |
-| 512 × 4 KiB 随机 seek | 405 IOPS | 5,151 IOPS |
+| 测试                  |    首次访问 |      重复访问 |
+| --------------------- | ----------: | ------------: |
+| Hot                   | 102.2 MiB/s |   849.8 MiB/s |
+| Normal                |  18.3 MiB/s | 1,023.1 MiB/s |
+| 512 × 4 KiB 随机 seek |    405 IOPS |    5,151 IOPS |
 
 首次访问选了互不重叠的范围，系统和硬盘缓存却没有清空。所以第二次读快了多少，里面同时有系统、硬盘和 Hakutaku 缓存的影响。这组数据也没有对比不同的缓存算法。
 

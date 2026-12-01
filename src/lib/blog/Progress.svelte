@@ -42,11 +42,16 @@
       if (lastIndex < 0 || index <= lastIndex || !motionAllowed()) return;
       for (const jaw of icon.querySelectorAll('g')) {
         const rotation = jaw.dataset.jaw === 'left' ? -17 : 17;
-        bites.push(jaw.animate([
-          { transform: 'rotate(0deg)' },
-          { transform: `rotate(${rotation}deg)`, offset: .58 },
-          { transform: 'rotate(0deg)' }
-        ], { duration: 300, easing: 'ease-in-out' }));
+        bites.push(
+          jaw.animate(
+            [
+              { transform: 'rotate(0deg)' },
+              { transform: `rotate(${rotation}deg)`, offset: 0.58 },
+              { transform: 'rotate(0deg)' }
+            ],
+            { duration: 300, easing: 'ease-in-out' }
+          )
+        );
       }
     }
 
@@ -66,8 +71,14 @@
   });
 </script>
 
-<span class="marker" class:nested class:positioned={position !== null} bind:this={mark}
-  style:--reading-y={`${position ?? 0}px`} aria-hidden="true">
+<span
+  class="marker"
+  class:nested
+  class:positioned={position !== null}
+  bind:this={mark}
+  style:--reading-y={`${position ?? 0}px`}
+  aria-hidden="true"
+>
   <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
     <g data-jaw="left">
       <path d="M12.6 2.8C7.2 2.5 3.2 6.3 3.2 11.6c0 3.8 1.3 6.8 4 8.6l5.4-8.5Z" />
@@ -87,12 +98,19 @@
     inset-block-start: 0;
     inset-inline-start: 7px;
     display: flex;
-    color: var(--toc-accent);
+    color: var(--accent);
     opacity: 0;
     pointer-events: none;
     transform: translate(var(--reading-x), calc(var(--reading-y) - 50%));
   }
-  .marker.nested { --reading-x: var(--toc-nested-indent); }
-  .marker.positioned { opacity: 1; transition: transform 180ms var(--motion-ease); }
-  g { transform-origin: 12px 11px; }
+  .marker.nested {
+    --reading-x: var(--toc-nested-indent);
+  }
+  .marker.positioned {
+    opacity: 1;
+    transition: transform var(--expressive-spatial-fast) var(--expressive-spatial-ease);
+  }
+  g {
+    transform-origin: 12px 11px;
+  }
 </style>

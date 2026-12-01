@@ -30,10 +30,10 @@ category: tech
 
 从一次点击往回看，Engine 先把输入交给 Core。Core 根据已经加载的剧本算出下一步，Engine 再把结果画出来。这份可执行剧本由 Loader 准备，三层的依赖方向是 **Engine → Loader → Core**。
 
-| 模块 | 职责 | 位置 |
-| --- | --- | --- |
-| Core | 定义 Action、Program、State，执行表达式、分支、对白和等待 | `crates/core` |
-| Loader | 解析脚本、读取配置与资源、生成诊断和 Program；处理兼容格式 | `crates/loader` |
+| 模块   | 职责                                                                | 位置                                              |
+| ------ | ------------------------------------------------------------------- | ------------------------------------------------- |
+| Core   | 定义 Action、Program、State，执行表达式、分支、对白和等待           | `crates/core`                                     |
+| Loader | 解析脚本、读取配置与资源、生成诊断和 Program；处理兼容格式          | `crates/loader`                                   |
 | Engine | 把输入交给 Core，将 State 同步到 Bevy，管理窗口、音视频、GPU 和存储 | `src/runtime`、`scene`、`render`、`ui`、`storage` |
 
 这样写分支和存档测试时，可以直接跑剧本逻辑，省去启动窗口。Core、Loader 和 Editor 与 Engine 共用的 authoring 协议都不依赖 Bevy。兼容其他工程用到的字段留在 Loader 的适配器里，WebP 的有界解码则由 Media crate 处理。
@@ -102,4 +102,4 @@ Core 把一条动作叫作 Action，整理后的整部剧本是 Program。读到
 
 [汇总 JSON](/benchmarks/keine-architecture/summary.json) · [完整 CSV](/benchmarks/keine-architecture/all-engines.csv)
 
-相关：[Kēne 源码](https://github.com/maincoretech/keine)、[Eiyashou 语法](/blog/eiyashou)、[开发与发布](/blog/keine-development-and-release)。
+相关：[Kēne 源码](https://github.com/maincoretech/keine)、[Eiyashou 语法](/reference/eiyashou/syntax)、[开发与发布](/blog/keine-development-and-release)。

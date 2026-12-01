@@ -25,8 +25,13 @@
   <h1 class="visually-hidden" lang="en">blog</h1>
 
   {#if featuredPost}
-    <a href={featuredPost.href} class="featured press" use:ripple
-      data-sveltekit-preload-code="viewport" data-sveltekit-preload-data="hover">
+    <a
+      href={featuredPost.href}
+      class="featured press"
+      use:ripple
+      data-sveltekit-preload-code="viewport"
+      data-sveltekit-preload-data="hover"
+    >
       <span class="featured-meta">
         {#if featuredPost.date}<time datetime={featuredPost.date}>{featuredPost.date.replaceAll('-', '.')}</time>{/if}
         {#if featuredPost.author}<span>{featuredPost.author}</span>{/if}

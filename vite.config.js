@@ -4,17 +4,18 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { compile } from 'mdsvex';
 
-// SvelteKit runs separate server and client builds in the same process.
-const buildTime = (process.env.MAINCORE_BUILD_TIME ??= new Date().toISOString());
-const metadataQuery = '?post-metadata';
-const metadataPrefix = '\0maincore-post-metadata:';
-const postDirectory = normalizePath(fileURLToPath(new URL('./src/lib/blog/posts/', import.meta.url)));
+const metadataQuery = '?content-metadata';
+const metadataPrefix = '\0maincore-content-metadata:';
+const directories = [
+  ['./src/lib/blog/posts/', /^[^/\\]+\.md$/],
+  ['./src/lib/reference/content/', /^[^/\\]+\/[^/\\]+\.md$/]
+].map(([directory, pattern]) => [normalizePath(fileURLToPath(new URL(directory, import.meta.url))), pattern]);
 const metadataId = (path) => metadataPrefix + path + '.js';
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [
     {
-      name: 'post-metadata',
+      name: 'content-metadata',
       enforce: 'pre',
       async resolveId(source, importer) {
         if (!source.endsWith('.md' + metadataQuery)) return;
@@ -24,13 +25,28 @@ export default defineConfig({
       async load(id) {
         if (!id.startsWith(metadataPrefix)) return;
         const path = id.slice(metadataPrefix.length, -'.js'.length);
-        if (!path.startsWith(postDirectory) || !/^[^/\\]+\.md$/.test(path.slice(postDirectory.length)))
+        if (
+          !directories.some(
+            ([directory, pattern]) => path.startsWith(directory) && pattern.test(path.slice(directory.length))
+          )
+        )
           return;
         this.addWatchFile(path);
         const source = await readFile(path, 'utf8');
         const header = source.match(/^\uFEFF?---[^\S\r\n]*\r?\n[\s\S]*?^---[^\S\r\n]*(?=\r?$)/m);
         const parsed = header?.index === 0 ? await compile(header[0]) : undefined;
-        return 'export default ' + JSON.stringify(parsed?.data?.fm ?? {});
+        const meta = parsed?.data?.fm ?? {};
+        if (path.startsWith(directories[1][0])) {
+          // A command heading also defines its address in the tree and search index.
+          const headings =
+            /^<h([23]) id="([a-z.]+)">((?:<code>[a-z.]+<\/code>)(?: \/ <code>[a-z.]+<\/code>)*)<\/h\1>\r?\n\r?\n([^\r\n]+)/gm;
+          meta.commands = Array.from(source.matchAll(headings), ([, , id, label, description]) => ({
+            id,
+            names: label.replace(/<\/?code>/g, '').split(' / '),
+            description
+          }));
+        }
+        return 'export default ' + JSON.stringify(meta);
       },
       handleHotUpdate({ file, server, modules }) {
         const metadata = server.moduleGraph.getModuleById(metadataId(file));
@@ -40,6 +56,6 @@ export default defineConfig({
     sveltekit()
   ],
   define: {
-    __BUILD_TIME__: JSON.stringify(buildTime)
+    __BUILD_TIME__: JSON.stringify(command === 'build' ? new Date().toISOString() : null)
   }
-});
+}));

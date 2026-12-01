@@ -4,7 +4,7 @@ export function motionAllowed() {
   return typeof window !== 'undefined' && !matchMedia(reducedMotionQuery).matches;
 }
 
-export function createRouteMotion(getMain) {
+export function createRouteMotion(getContent) {
   let active;
 
   return ({ from, to }) => {
@@ -12,13 +12,13 @@ export function createRouteMotion(getMain) {
     active?.cancel();
     active = undefined;
 
-    const main = getMain();
-    if (!main?.animate || to.url.hash || !motionAllowed()) return;
+    const content = getContent();
+    if (!content?.animate || to.url.hash || !motionAllowed()) return;
 
     const shade = document.createElement('div');
     shade.className = 'route-shade';
     shade.setAttribute('aria-hidden', 'true');
-    main.append(shade);
+    content.append(shade);
     const animation = shade.animate([{ opacity: 0.65 }, { opacity: 0 }], {
       duration: 340,
       easing: 'cubic-bezier(.25, .1, .25, 1)',

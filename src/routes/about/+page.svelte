@@ -15,8 +15,13 @@
 
   <section class="section-heading contact" aria-labelledby="contact-title">
     <h2 id="contact-title" lang="en">contact</h2>
-    <a class="icon-button action press" href={'mailto:' + contactEmail} aria-label={contactEmail}
-      title={contactEmail} use:ripple><Icon name="mail" /></a>
+    <a
+      class="icon-button action press"
+      href={'mailto:' + contactEmail}
+      aria-label={contactEmail}
+      title={contactEmail}
+      use:ripple><Icon name="mail" /></a
+    >
   </section>
 
   <section aria-labelledby="timeline-title">
@@ -33,7 +38,9 @@
               <li {id} class="timeline-event">
                 {#if date}
                   <span class="timeline-date">
-                    <time datetime={date}>{shortDate(date)}{part ? ' ' + part : ''}</time>{#if end}–<time datetime={end}>{shortDate(end)}</time>{/if}
+                    <time datetime={date}>{shortDate(date)}{part ? ' ' + part : ''}</time>{#if end}–<time datetime={end}
+                        >{shortDate(end)}</time
+                      >{/if}
                   </span>
                 {/if}
                 <p>{text}</p>

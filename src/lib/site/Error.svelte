@@ -1,6 +1,8 @@
 <script>
   import { labels } from './labels.js';
   import Meta from './Meta.svelte';
+  import Icon from './Icon.svelte';
+  import { ripple } from './ripple.js';
 
   let { status = 404, message } = $props();
 </script>
@@ -9,8 +11,14 @@
 <section class="page" class:missing={status === 404} aria-labelledby="error-title">
   {#if status === 404}
     <svg class="silhouette" viewBox="0 0 310 400" aria-hidden="true" focusable="false">
-      <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="4 6"
-        stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"
+      <path
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-dasharray="4 6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        vector-effect="non-scaling-stroke"
         d="M68.3 398.3 C70.8 388.8 74.5 379.4 75.8 369.8
            C76.9 362.2 76 354.2 75.3 346.6 C75 342.9 75 338.3 72.9 335.6
            C70.3 332.5 64.7 331.6 61.2 329 C60.2 328.4 59.2 327.1 59.4 326
@@ -87,12 +95,13 @@
            C156.1 202 156.1 199.2 157.5 198.7 C163.1 196.4 170.3 196.8 175.7 194.4
            C177.7 193.5 178.1 190.1 179.8 188.8 C180.9 188 183.3 189 184.2 188.1
            C185.6 186.5 186.8 183.5 186.7 181.2 C186.6 178.3 185.1 175 183.6 172.4
-           C182.9 171.3 181.1 170 180.2 170.3 Z" />
+           C182.9 171.3 181.1 170 180.2 170.3 Z"
+      />
     </svg>
   {/if}
   <h1 id="error-title">{status}</h1>
   <p>{status === 404 ? $labels.notFound : message}</p>
-  <a class="action" href="/">← {$labels.backHome}</a>
+  <a class="pill tonal press" href="/" use:ripple><Icon name="back" size={18} />{$labels.backHome}</a>
 </section>
 
 <style>

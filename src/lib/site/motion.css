@@ -1,7 +1,9 @@
 :root {
-  --expressive-spatial-time: 220ms;
-  --expressive-effects-time: 160ms;
-  --expressive-spatial-ease: cubic-bezier(0.2, 0.75, 0.25, 1.06);
+  --expressive-spatial-fast: 220ms;
+  --expressive-spatial-default: 330ms;
+  --expressive-effects-fast: 160ms;
+  --expressive-effects-default: 220ms;
+  --expressive-spatial-ease: cubic-bezier(0.18, 0.85, 0.28, 1.2);
   --expressive-effects-ease: cubic-bezier(0.2, 0, 0, 1);
 }
 
@@ -15,7 +17,8 @@
   background-color: color-mix(in srgb, var(--accent) var(--search-flash, 0%), transparent);
 }
 
-.search-match, .search-focus {
+.search-match,
+.search-focus {
   background-color: color-mix(in srgb, var(--accent) var(--search-flash, 0%), transparent);
 }
 
@@ -27,16 +30,15 @@
   opacity: 0;
 }
 
-/* Short spatial overshoot and a monotonic effects curve for web controls. */
+/* Opacity and other effects use a monotonic curve. */
 @supports (animation-timing-function: linear(0, 1)) {
   :root {
-    --expressive-spatial-ease: linear(0, 0.12 8%, 0.36 16%, 0.62 25%, 0.84 36%, 0.97 48%, 1.026 64%, 1.014 79%, 1);
     --expressive-effects-ease: linear(0, 0.045 8%, 0.18 17%, 0.49 33%, 0.77 50%, 0.93 70%, 0.985 88%, 1);
   }
 }
 
 .expressive-chevron {
-  transition: transform var(--expressive-spatial-time) var(--expressive-spatial-ease);
+  transition: transform var(--expressive-spatial-fast) var(--expressive-spatial-ease);
 }
 :is(details[open] > summary, button[aria-expanded='true']) > .expressive-chevron {
   transform: rotate(180deg);
@@ -48,9 +50,9 @@
   transform: translateY(-5px) scale(0.98);
   transform-origin: top center;
   transition:
-    transform var(--expressive-spatial-time) var(--expressive-spatial-ease),
-    opacity var(--expressive-effects-time) var(--expressive-effects-ease),
-    visibility 0s linear var(--expressive-effects-time);
+    transform var(--expressive-spatial-fast) var(--expressive-spatial-ease),
+    opacity var(--expressive-effects-fast) var(--expressive-effects-ease),
+    visibility 0s linear var(--expressive-effects-fast);
 }
 .expressive-popover[data-open='true'] {
   opacity: 1;
@@ -63,8 +65,8 @@
   details::details-content {
     opacity: 0;
     transition:
-      opacity var(--expressive-effects-time) var(--expressive-effects-ease),
-      content-visibility var(--expressive-spatial-time) allow-discrete;
+      opacity var(--expressive-effects-fast) var(--expressive-effects-ease),
+      content-visibility var(--expressive-spatial-fast) allow-discrete;
   }
 
   details[open]::details-content {
@@ -74,9 +76,9 @@
   .expressive-overlay::details-content {
     transform: translateY(-5px);
     transition:
-      transform var(--expressive-spatial-time) var(--expressive-spatial-ease),
-      opacity var(--expressive-effects-time) var(--expressive-effects-ease),
-      content-visibility var(--expressive-spatial-time) allow-discrete;
+      transform var(--expressive-spatial-fast) var(--expressive-spatial-ease),
+      opacity var(--expressive-effects-fast) var(--expressive-effects-ease),
+      content-visibility var(--expressive-spatial-fast) allow-discrete;
   }
 
   .expressive-overlay[open]::details-content {
@@ -89,9 +91,9 @@
       block-size: 0;
       overflow: clip;
       transition:
-        block-size var(--expressive-spatial-time) var(--expressive-effects-ease),
-        opacity var(--expressive-effects-time) var(--expressive-effects-ease),
-        content-visibility var(--expressive-spatial-time) allow-discrete;
+        block-size var(--expressive-spatial-fast) var(--expressive-effects-ease),
+        opacity var(--expressive-effects-fast) var(--expressive-effects-ease),
+        content-visibility var(--expressive-spatial-fast) allow-discrete;
     }
 
     details[open]:not(.expressive-overlay)::details-content {
@@ -102,8 +104,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --expressive-spatial-time: 0ms;
-    --expressive-effects-time: 0ms;
+    --expressive-spatial-fast: 0ms;
+    --expressive-spatial-default: 0ms;
+    --expressive-effects-fast: 0ms;
+    --expressive-effects-default: 0ms;
   }
   details::details-content {
     transition: none;
@@ -121,17 +125,18 @@
   pointer-events: none;
 }
 
-.route-pending::before {
+:is(.route-pending:not(:has([data-route-content])), .route-pending [data-route-content])::before {
   content: '';
-  position: fixed;
-  z-index: 300;
+  position: absolute;
+  z-index: 2;
   inset: 0 auto auto 0;
   width: 40%;
-  height: 2px;
+  height: 4px;
+  border-radius: var(--shape-full);
   pointer-events: none;
-  background: linear-gradient(90deg, transparent, var(--accent, #b4d4f3), transparent);
+  background: var(--accent);
   opacity: 0;
-  animation: route-loading 1.15s 120ms ease-in-out infinite alternate;
+  animation: route-loading 1.15s 150ms var(--expressive-effects-ease) infinite alternate;
 }
 
 @keyframes route-loading {
@@ -146,7 +151,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .route-pending::before {
+  :is(.route-pending:not(:has([data-route-content])), .route-pending [data-route-content])::before {
     inset-inline-start: 30%;
     animation: none;
     opacity: 1;

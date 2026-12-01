@@ -24,11 +24,14 @@
   }
 
   onMount(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting || !container.isConnected) return;
-      observer.disconnect();
-      load();
-    }, { rootMargin: '240px' });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || !container.isConnected) return;
+        observer.disconnect();
+        load();
+      },
+      { rootMargin: '240px' }
+    );
     observer.observe(container);
     return () => observer.disconnect();
   });

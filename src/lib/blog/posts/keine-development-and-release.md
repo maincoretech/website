@@ -5,22 +5,20 @@ author: maincore
 description: 从本机预览到发给别人试玩，再到签名打包和正式发行
 priority: 3
 category: tech
-titleEn: "Kēne Development and Release Guide"
-descriptionEn: "From local previews and playtest builds to signing, packaging, and releasing a game with Kēne."
 ---
 
-在自己的电脑上能跑、发给朋友能玩、正式发一个可更新的版本，是三件不同的事。先想清楚你这次要交付哪一种，再选下面的流程。 [Eiyashou v2.0 参考](/blog/eiyashou)
+根据项目的进度，有这么几个交付指标可以参考
+在自己的电脑上能跑、发给朋友能玩、正式发一个可更新的版本
 
-这篇按 **2026-10-08 的 Kēne 0.13.1 / Eiyashou 2.0** 写，源码固定在 `5ecdcc8c6ec5660784c76a212b9886befedd15b7`。Android 部分是当时还在本地做的实验。文中整理的是那一版的操作流程，实际构建和设备验收要分别看结果。
+[Eiyashou v2.0 参考](/blog/eiyashou)
 
-## 先确定这次要交付什么
+## 要做到什么程度？
 
-| 目的             | 入口                                                 | 结果                                 | 是否使用发行密钥   |
-| ---------------- | ---------------------------------------------------- | ------------------------------------ | ------------------ |
-| 写故事、调试演出 | Editor + Preview，或 `keine dev`                     | 本机开发运行                         | 否                 |
-| 发给别人临时试玩 | Editor 的 Build → Export game…                       | 当前平台的独立试玩副本，保留可读剧本 | 否                 |
-| 正式发行游戏     | `cargo bundle` / 游戏仓库的 Project release workflow | 专用 release Engine + 加密资源包     | 是，使用稳定身份   |
-| 分发开发工具     | 构建 Editor / 开发 Engine，再组装平台包              | 创作用的 Editor 与 Engine            | 不需要游戏发行密钥 |
+| 目的             | 入口                                                 | 产物                                 | 是否使用发行密钥       |
+| ---------------- | ---------------------------------------------------- | ------------------------------------ | ---------------------- |
+| 写故事、调试演出 | Editor + Preview，或 `keine dev`                     | 本机开发运行                         | 否                     |
+| 发给别人临时试玩 | Editor 的 Build → Export game…                       | 当前平台的独立试玩副本，保留可读剧本 | 否                     |
+| 正式发行游戏     | `cargo bundle` / 游戏仓库的 Project release workflow | 专用 release Engine + 加密资源包     | 是，且可以使用稳定身份 |
 
 在 Editor 里点导出，用的是已经安装的开发 Engine。装的是 debug，导出的就是 debug，Build 页面不会临时替你编 release。决定正式发行时，再用 `bundle` 构建配套 Engine。
 
@@ -269,7 +267,7 @@ bash dev/scripts/bundle-macos.sh /path/to/game "My Game" com.example.my-game
 | Workflow              | 触发方式                      | 结果                                                     |
 | --------------------- | ----------------------------- | -------------------------------------------------------- |
 | `ci.yml`              | push / pull_request           | 依赖门禁、Linux / macOS / Windows 构建与相应测试         |
-| `release.yml`         | main 的 CI 成功后自动，或手动 | 自动更新 `benchmark-latest`                             |
+| `release.yml`         | main 的 CI 成功后自动，或手动 | 自动更新 `benchmark-latest`                              |
 | `editor-release.yml`  | main 的 CI 成功后自动，或手动 | 更新 `editor-latest`，提供同版本 Editor + Preview Engine |
 | `project-release.yml` | 其他游戏仓库 workflow_call    | 从固定 Kēne SHA 构建 Linux x64 正式游戏包，上传 artifact |
 

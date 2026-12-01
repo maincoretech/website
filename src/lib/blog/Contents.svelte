@@ -5,6 +5,7 @@
   import Icon from '$lib/site/Icon.svelte';
   import Progress from './Progress.svelte';
   import { outlineContext } from '$lib/site/navigation.js';
+  import { ripple } from '$lib/site/ripple.js';
 
   let { body, routeKey } = $props();
 
@@ -47,7 +48,7 @@
 
       function update() {
         frame = 0;
-        const boundary = Math.min(window.innerHeight * .25, 150);
+        const boundary = Math.min(window.innerHeight * 0.25, 150);
         let active = nodes[0];
         for (const node of nodes) {
           if (node.getBoundingClientRect().top > boundary) break;
@@ -71,7 +72,7 @@
       // Existing blog section links use IDs assigned when the article mounts.
       if (location.hash.startsWith('#article-section-')) {
         tick().then(() => {
-          if (!cancelled) nodes.find(node => '#' + node.id === location.hash)?.scrollIntoView();
+          if (!cancelled) nodes.find((node) => '#' + node.id === location.hash)?.scrollIntoView();
         });
       }
       update();
@@ -84,19 +85,31 @@
   });
 </script>
 
-<svelte:window onkeydown={(event) => {
-  if (event.key === 'Escape' && !event.defaultPrevented && details?.open && details.contains(event.target)) {
-    close();
-    summary?.focus();
-  }
-}} />
+<svelte:window
+  onclick={(event) => {
+    if (details?.open && !details.contains(event.target)) close();
+  }}
+  onkeydown={(event) => {
+    if (event.key === 'Escape' && !event.defaultPrevented && details?.open && details.contains(event.target)) {
+      close();
+      summary?.focus();
+    }
+  }}
+/>
 
 {#snippet links()}
   <nav class="links" aria-label={$labels.contents}>
     <div class="track" bind:this={track}>
       {#each headings as heading, index (heading.id)}
-        <a class:nested={heading.nested} class:passed={index < currentIndex} href={'#' + heading.id}
-          aria-current={index === currentIndex ? 'location' : undefined} onclick={close}>{heading.text}</a>
+        <a
+          class="press"
+          class:nested={heading.nested}
+          class:passed={index < currentIndex}
+          href={'#' + heading.id}
+          aria-current={index === currentIndex ? 'location' : undefined}
+          onclick={close}
+          use:ripple>{heading.text}</a
+        >
       {/each}
       {#key routeKey}<Progress {track} activeIndex={currentIndex} nested={headings[currentIndex]?.nested} />{/key}
     </div>
@@ -106,7 +119,7 @@
 {#if headings.length}
   {#if !sidebar}
     <details class="contents expressive-overlay" bind:this={details}>
-      <summary bind:this={summary}>
+      <summary class="press press-scale" bind:this={summary} use:ripple>
         <Icon name="list" size={18} />
         <span>{$labels.contents}</span>
         <span class="toggle expressive-chevron"><Icon name="chevron-down" size={16} /></span>
@@ -124,85 +137,138 @@
 {/snippet}
 
 <style>
-  .contents, .outline {
-    --toc-surface: var(--surface, #1c2932);
-    --toc-tonal: var(--tonal, #30475a);
-    --toc-accent: var(--accent, #b3cae5);
-    --toc-muted: var(--muted, #a6bdca);
-    --toc-text: var(--on-surface, #d5e7ef);
+  .contents,
+  .outline {
+    --toc-surface: var(--surface);
   }
-  .contents { position: sticky; top: 8px; z-index: 2; width: fit-content; margin-bottom: 18px; }
+  .contents {
+    position: sticky;
+    top: 8px;
+    z-index: 2;
+    width: fit-content;
+    margin-block-start: calc(-1 * var(--control-height));
+    margin-inline-start: auto;
+  }
   summary {
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: var(--control-height);
     padding-inline: 13px 11px;
-    border-radius: 22px;
-    color: var(--toc-text);
+    border-radius: var(--shape-full);
+    color: var(--on-surface);
     background: var(--toc-surface);
-    font-size: .9rem;
+    font-size: 0.9rem;
     cursor: pointer;
     list-style: none;
   }
-  summary::-webkit-details-marker { display: none; }
-  summary:focus-visible, a:focus-visible { outline: 2px solid var(--toc-accent); outline-offset: -2px; }
-  .toggle { display: flex; margin-inline-start: 4px; }
-  .contents:not([open]) .links { pointer-events: none; }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .toggle {
+    display: flex;
+    margin-inline-start: 4px;
+  }
+  .contents:not([open]) .links {
+    pointer-events: none;
+  }
 
-  .links { overflow: auto; overscroll-behavior: contain; }
-  .track { --toc-nested-indent: 12px; position: relative; display: grid; gap: 3px; }
+  .links {
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .track {
+    --toc-nested-indent: 12px;
+    position: relative;
+    display: grid;
+    gap: 3px;
+  }
   .contents .links {
+    --toc-surface: var(--surface-high);
     position: absolute;
-    inset: calc(100% + 7px) auto auto 0;
+    inset: calc(100% + 7px) 0 auto auto;
     width: min(340px, calc(100vw - 56px));
     max-height: min(53svh, 360px);
-    padding: 7px;
-    border-radius: 18px;
+    padding: var(--popover-padding);
+    border-radius: var(--shape-popover);
     background: var(--toc-surface);
     box-shadow: 0 8px 26px rgb(0 0 0 / 25%);
   }
 
-  .outline { min-width: 0; }
-  .title { display: flex; align-items: center; gap: 8px; min-height: 36px; padding-inline: 12px; color: var(--toc-text); font-size: .9rem; font-weight: 600; }
-  .outline .links { max-height: calc(100svh - 172px); padding: 5px 2px 5px 0; }
+  .outline {
+    min-width: 0;
+  }
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding-inline: 12px;
+    color: var(--on-surface);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .outline .links {
+    max-height: calc(100svh - 172px);
+    padding: 5px 2px 5px 0;
+  }
 
   a {
     display: flex;
     align-items: center;
     min-height: 40px;
     padding: 8px 12px;
-    border-radius: 12px;
-    color: var(--toc-muted);
-    font-size: .86rem;
+    border-radius: var(--shape-md);
+    color: var(--muted);
+    font-size: 0.86rem;
     line-height: 1.4;
     overflow-wrap: anywhere;
   }
-  a.nested { padding-inline-start: 24px; }
-  a[aria-current='location'] { color: var(--toc-text); background: var(--toc-tonal); }
+  a.nested {
+    padding-inline-start: 24px;
+  }
+  .contents .links a {
+    border-radius: calc(var(--shape-popover) - var(--popover-padding));
+  }
+  .outline a {
+    border-radius: var(--shape-full);
+  }
+  a[aria-current='location'] {
+    color: var(--on-tonal);
+    background: var(--tonal);
+  }
   .track a {
     --toc-entry-indent: 0px;
     position: relative;
     padding-inline-start: calc(34px + var(--toc-entry-indent));
   }
-  .track a.nested { --toc-entry-indent: var(--toc-nested-indent); }
-  .track a::before {
+  .track a.nested {
+    --toc-entry-indent: var(--toc-nested-indent);
+  }
+  .track a::after {
     position: absolute;
     inset-block-start: 50%;
     inset-inline-start: calc(15px + var(--toc-entry-indent));
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    background: var(--toc-accent);
+    background: var(--accent);
     content: '';
-    opacity: .58;
+    opacity: 0.58;
     transform: translateY(-50%);
-    transition: opacity 150ms ease-out;
+    transition: opacity var(--expressive-effects-fast) var(--expressive-effects-ease);
   }
-  .track :is(.passed, [aria-current='location'])::before { opacity: 0; }
-  @media (hover: hover) {
-    summary:hover, a:hover { background: color-mix(in srgb, var(--toc-surface) 88%, var(--toc-accent)); }
-    a[aria-current='location']:hover { background: color-mix(in srgb, var(--toc-tonal) 88%, var(--toc-accent)); }
+  .track :is(.passed, [aria-current='location'])::after {
+    opacity: 0;
   }
-  @media (pointer: coarse) { a { min-height: 44px; } }
+  @media (pointer: coarse) {
+    a {
+      min-height: 48px;
+    }
+  }
 </style>

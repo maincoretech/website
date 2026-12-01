@@ -1,6 +1,7 @@
 import { mdsvex } from 'mdsvex';
 import adapter from '@sveltejs/adapter-static';
 import highlight from './src/lib/blog/markdown/highlight.js';
+import reading from './src/lib/blog/markdown/reading.js';
 import wrapTables from './src/lib/blog/markdown/tables.js';
 
 /** @type {import('@sveltejs/kit').Config} */
@@ -10,6 +11,7 @@ const config = {
     mdsvex({
       extensions: ['.md'],
       highlight: { alias: { sh: 'bash' }, highlighter: highlight },
+      remarkPlugins: [reading],
       rehypePlugins: [wrapTables]
     })
   ],

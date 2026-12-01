@@ -8,8 +8,13 @@
 <ul class="posts" role="list">
   {#each posts as post (post.slug)}
     <li>
-      <a href={post.href} class="post press" use:ripple
-        data-sveltekit-preload-code="viewport" data-sveltekit-preload-data="tap">
+      <a
+        href={post.href}
+        class="post press"
+        use:ripple
+        data-sveltekit-preload-code="viewport"
+        data-sveltekit-preload-data="tap"
+      >
         <span class="post-meta">
           {#if post.date}
             <time datetime={post.date}>{(compactDate ? post.date.slice(5) : post.date).replaceAll('-', '.')}</time>

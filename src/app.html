@@ -4,7 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#15171a" />
-    <meta name="view-transition" content="same-origin" />
+    <script>
+      try {
+        if (localStorage.getItem('maincore:reference-sidebar') === 'collapsed') {
+          document.documentElement.setAttribute('data-reference-sidebar-collapsed', '');
+        }
+      } catch {}
+    </script>
     <link rel="preload" as="image" href="%sveltekit.assets%/favicon.svg" />
     <link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
     %sveltekit.head%

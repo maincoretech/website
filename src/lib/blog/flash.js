@@ -46,7 +46,7 @@ function convergeOn(target, rect, delay) {
     };
   };
   const wide = {
-    ...frame(Math.min(280, window.innerWidth * .34), Math.min(140, window.innerHeight * .2)),
+    ...frame(Math.min(280, window.innerWidth * 0.34), Math.min(140, window.innerHeight * 0.2)),
     borderRadius: '14px',
     '--search-flash': '12%'
   };
@@ -57,27 +57,32 @@ function convergeOn(target, rect, delay) {
   main.append(box);
 
   const duration = focusDuration + handoffDuration;
-  const animation = box.animate([
-    { ...wide, opacity: 0 },
-    { ...wide, opacity: 1, offset: .14, easing: 'cubic-bezier(.2, .8, .2, 1)' },
-    { ...tight, opacity: 1, offset: focusDuration / duration },
-    { ...tight, opacity: 0 }
-  ], { duration, delay });
+  const animation = box.animate(
+    [
+      { ...wide, opacity: 0 },
+      { ...wide, opacity: 1, offset: 0.14, easing: 'cubic-bezier(.2, .8, .2, 1)' },
+      { ...tight, opacity: 1, offset: focusDuration / duration },
+      { ...tight, opacity: 0 }
+    ],
+    { duration, delay }
+  );
   const remove = () => box.remove();
   animation.finished.then(remove, remove);
   return animation;
 }
 
-export function flashMatch(url, pattern) {
+export function flashMatch(url, pattern, fromKeyboard) {
   const entry = url.hash ? document.getElementById(decodeURIComponent(url.hash.slice(1))) : null;
   const article = !entry && document.querySelector('#site-content article');
   const blocks = entry
-    ? entry.querySelectorAll('h2, p, time, .work-category')
+    ? entry.matches('h2, h3')
+      ? [entry]
+      : entry.querySelectorAll('h2, p, time, .work-category')
     : article?.querySelectorAll('h1, .prose :is(h2, h3, h4, p, li, pre, th, td, summary)');
   if (!blocks) return;
 
   let range;
-  let target = entry?.querySelector('h2') || entry || article.querySelector('h1') || article;
+  let target = entry?.querySelector('h2, p') || entry || article.querySelector('h1') || article;
   for (const block of blocks) {
     range = findRange(block, pattern);
     if (range) {
@@ -89,10 +94,18 @@ export function flashMatch(url, pattern) {
   for (let details = target.closest('details'); details; details = details.parentElement?.closest('details')) {
     details.open = true;
   }
+  if (fromKeyboard) {
+    const focusTarget = target.closest('a[href]') ?? target;
+    if (focusTarget.tabIndex < 0 && !focusTarget.hasAttribute('tabindex')) {
+      focusTarget.tabIndex = -1;
+      focusTarget.addEventListener('blur', () => focusTarget.removeAttribute('tabindex'), { once: true });
+    }
+    focusTarget.focus({ preventScroll: true });
+  }
   const destination = range ?? target;
   let rect = destination.getBoundingClientRect();
   if (rect.top < 28 || rect.bottom > window.innerHeight - 28) {
-    window.scrollBy({ top: rect.top - window.innerHeight * .28, behavior: 'instant' });
+    window.scrollBy({ top: rect.top - window.innerHeight * 0.28, behavior: 'instant' });
     rect = destination.getBoundingClientRect();
   }
 
@@ -104,14 +117,16 @@ export function flashMatch(url, pattern) {
   const delay = animate && !entry ? 150 : 0;
   const convergence = animate ? convergeOn(target, rect, delay) : undefined;
   const pulseDelay = delay + (convergence ? focusDuration : 0);
-  const pulse = animate ? [
-    { '--search-flash': '0%', offset: 0 },
-    { '--search-flash': handoffFill, offset: handoffDuration / pulseDuration, easing: 'ease-out' },
-    { '--search-flash': '45%', offset: .24, easing: 'ease-in-out' },
-    { '--search-flash': '0%', offset: .5, easing: 'ease-in-out' },
-    { '--search-flash': '45%', offset: .75, easing: 'ease-in-out' },
-    { '--search-flash': '0%', offset: 1 }
-  ] : [{ '--search-flash': '35%' }, { '--search-flash': '35%' }];
+  const pulse = animate
+    ? [
+        { '--search-flash': '0%', offset: 0 },
+        { '--search-flash': handoffFill, offset: handoffDuration / pulseDuration, easing: 'ease-out' },
+        { '--search-flash': '45%', offset: 0.24, easing: 'ease-in-out' },
+        { '--search-flash': '0%', offset: 0.5, easing: 'ease-in-out' },
+        { '--search-flash': '45%', offset: 0.75, easing: 'ease-in-out' },
+        { '--search-flash': '0%', offset: 1 }
+      ]
+    : [{ '--search-flash': '35%' }, { '--search-flash': '35%' }];
   const animation = target.animate(pulse, { duration: animate ? pulseDuration : 1250, delay: pulseDelay });
 
   let cleared = false;
