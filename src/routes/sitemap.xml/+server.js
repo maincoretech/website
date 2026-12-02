@@ -2,8 +2,8 @@ export const prerender = true;
 
 import { siteOrigin } from '$lib/site/config.js';
 import { navigationLinks } from '$lib/site/navigation.js';
-import { posts } from '$lib/blog/posts.js';
-import { references } from '$lib/reference/catalog.js';
+import { posts } from '$lib/content/blog.js';
+import { references } from '$lib/content/references.js';
 
 /**
  * Sitemap XML — 自动扫描所有页面和博客

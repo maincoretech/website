@@ -1,6 +1,6 @@
 // Audit the actual prerendered artifact, not only route source files.
 import assert from 'node:assert/strict';
-import { readFile, readdir, stat } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { resolve, relative } from 'node:path';
 import { siteOrigin as origin } from '../src/lib/site/config.js';
 const root = resolve('build');
@@ -10,7 +10,7 @@ async function walk(dir) {
     await Promise.all(entries.map((e) => (e.isDirectory() ? walk(resolve(dir, e.name)) : [resolve(dir, e.name)])))
   ).flat();
 }
-const files = await walk(root);
+const files = new Set(await walk(root));
 const decode = (s) =>
   s
     .replaceAll('&amp;', '&')
@@ -24,14 +24,15 @@ function attributes(raw) {
   );
 }
 const pages = new Map();
-for (const path of files.filter((f) => f.endsWith('.html'))) {
+for (const path of files) {
+  if (!path.endsWith('.html')) continue;
   const html = await readFile(path, 'utf8');
   const tags = [...html.matchAll(/<([a-z][\w:-]*)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/g)].map((m) => ({
     tag: m[1],
     ...attributes(m[2])
   }));
   const route = '/' + relative(root, path).replace(/(?:^index)?\.html$/, '');
-  pages.set(route, { path, html, tags, ids: new Set(tags.map((t) => t.id).filter(Boolean)) });
+  pages.set(route, { html, tags, ids: new Set(tags.map((t) => t.id).filter(Boolean)) });
 }
 let links = 0;
 const titles = new Map();
@@ -69,23 +70,37 @@ for (const [route, p] of pages) {
     const page = pages.get(target);
     if (page) {
       if (url.hash) assert.ok(page.ids.has(decodeURIComponent(url.hash.slice(1))), route + ': missing anchor ' + href);
-    } else
-      assert.ok(
-        await stat(resolve(root, '.' + target))
-          .then((s) => s.isFile())
-          .catch(() => false),
-        route + ': missing target ' + href
-      );
+    } else {
+      assert.ok(files.has(resolve(root, '.' + target)), route + ': missing target ' + href);
+    }
   }
 }
 const sitemap = await readFile(resolve(root, 'sitemap.xml'), 'utf8');
-for (const match of sitemap.matchAll(/<loc>(.*?)<\/loc>/g)) {
-  const path = new URL(match[1]).pathname;
-  assert.ok(pages.has(path), 'sitemap missing route: ' + path);
-  assert.notEqual(path, '/404', 'sitemap includes error URL');
-}
+const sitemapRoutes = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
+assert.deepEqual(sitemapRoutes.sort(), [...pages.keys()].filter((path) => path !== '/404').sort(), 'sitemap routes');
 assert.ok((await readFile(resolve(root, 'robots.txt'), 'utf8')).includes('Sitemap: ' + origin + '/sitemap.xml'));
-for (const file of await readdir('src/lib/blog/posts')) assert.ok(pages.has('/blog/' + file.replace('.md', '')));
+const content = resolve('src/lib/content');
+for (const file of await walk(content)) {
+  if (!file.endsWith('.md')) continue;
+  const route =
+    '/' +
+    relative(content, file)
+      .slice(0, -3)
+      .replace(/^(reference\/[^/]+)\/index$/, '$1');
+  assert.ok(pages.has(route), 'missing article: ' + route);
+}
+const search = JSON.parse(await readFile(resolve(root, 'search.json'), 'utf8'));
+const indexed = new Set();
+for (const { href } of search) {
+  assert.ok(!indexed.has(href), 'duplicate search result: ' + href);
+  indexed.add(href);
+  const { pathname, hash } = new URL(href, origin);
+  const page = pages.get(pathname);
+  assert.ok(page && (!hash || page.ids.has(decodeURIComponent(hash.slice(1)))), 'missing search target: ' + href);
+}
+for (const route of pages.keys()) {
+  if (/^\/(blog|reference)\//.test(route)) assert.ok(indexed.has(route), 'missing from search: ' + route);
+}
 const config = JSON.parse(await readFile('wrangler.jsonc', 'utf8'));
 assert.equal(config.assets.not_found_handling, '404-page');
 assert.ok(pages.get('/404').html.includes('404'));

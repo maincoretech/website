@@ -1,0 +1,22 @@
+@property --search-flash {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+::highlight(search-match) {
+  background-color: color-mix(in srgb, var(--accent) var(--search-flash, 0%), transparent);
+}
+
+.search-match,
+.search-focus {
+  background-color: color-mix(in srgb, var(--accent) var(--search-flash, 0%), transparent);
+}
+
+.search-focus {
+  position: absolute;
+  z-index: 2;
+  contain: strict;
+  pointer-events: none;
+  opacity: 0;
+}

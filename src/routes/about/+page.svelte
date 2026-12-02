@@ -1,9 +1,8 @@
 <script>
   import Meta from '$lib/site/Meta.svelte';
-  import Icon from '$lib/site/Icon.svelte';
-  import { ripple } from '$lib/site/ripple.js';
+  import Icon from '$lib/ui/Icon.svelte';
   import { contactEmail } from '$lib/site/config.js';
-  import { timeline } from './timeline.js';
+  import { timeline } from '$lib/content/timeline.js';
   import './timeline.css';
 
   const shortDate = (date) => date.slice(5).replace('-', '.');
@@ -15,12 +14,8 @@
 
   <section class="section-heading contact" aria-labelledby="contact-title">
     <h2 id="contact-title" lang="en">contact</h2>
-    <a
-      class="icon-button action press"
-      href={'mailto:' + contactEmail}
-      aria-label={contactEmail}
-      title={contactEmail}
-      use:ripple><Icon name="mail" /></a
+    <a class="icon-button action press" href={'mailto:' + contactEmail} aria-label={contactEmail} title={contactEmail}
+      ><Icon name="mail" /></a
     >
   </section>
 

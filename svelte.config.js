@@ -1,8 +1,8 @@
 import { mdsvex } from 'mdsvex';
 import adapter from '@sveltejs/adapter-static';
-import highlight from './src/lib/blog/markdown/highlight.js';
-import reading from './src/lib/blog/markdown/reading.js';
-import wrapTables from './src/lib/blog/markdown/tables.js';
+import highlight from './scripts/markdown/highlight.js';
+import reading from './scripts/markdown/reading.js';
+import wrapTables from './scripts/markdown/tables.js';
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
@@ -16,12 +16,7 @@ const config = {
     })
   ],
   kit: {
-    adapter: adapter({
-      pages: 'build',
-      assets: 'build',
-      precompress: 'br',
-      strict: true
-    }),
+    adapter: adapter({ precompress: true }),
     inlineStyleThreshold: 30720,
     prerender: {
       handleHttpError: 'fail'

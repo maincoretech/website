@@ -1,11 +1,9 @@
 <script>
-  import Article from '$lib/blog/Article.svelte';
+  import Article from '$lib/article/Article.svelte';
 
   let { data } = $props();
 </script>
 
-<div class="article" lang="zh-Hans">
-  <Article meta={data.meta} articleKey={data.href} adjacent={data.adjacent} reference>
-    <data.Content />
-  </Article>
-</div>
+<Article meta={data.meta} articleKey={data.href} adjacent={data.adjacent} reference>
+  <data.Content />
+</Article>

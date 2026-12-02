@@ -1,18 +1,18 @@
 <script>
   import '../app.css';
-  import '$lib/site/site.css';
+  import '$lib/site/layout.css';
   import { navigating, page } from '$app/state';
   import { afterNavigate, onNavigate } from '$app/navigation';
   import { onMount, setContext } from 'svelte';
   import { fly } from 'svelte/transition';
   import { labels, initLanguage } from '$lib/site/labels.js';
   import { githubUrl } from '$lib/site/config.js';
-  import Search from '$lib/blog/Search.svelte';
-  import Icon from '$lib/site/Icon.svelte';
+  import Search from '$lib/search/Search.svelte';
+  import Icon from '$lib/ui/Icon.svelte';
   import { navigationLinks, outlineContext, sectionForPath } from '$lib/site/navigation.js';
-  import { ripple } from '$lib/site/ripple.js';
-  import { createRouteMotion, motionAllowed } from '$lib/site/motion.js';
-  import { works } from './works/works.js';
+  import { ripple } from '$lib/ui/ripple.js';
+  import { createRouteMotion, motionAllowed } from '$lib/ui/motion.js';
+  import { works } from '$lib/content/works.js';
 
   let { data, children } = $props();
   const pending = $derived(Boolean(navigating.to && navigating.to.url.pathname !== page.url.pathname));
@@ -79,7 +79,7 @@
   {/if}
 </svelte:head>
 
-<div class="site">
+<div class="site" use:ripple>
   <a class="skip" href="#site-content">{$labels.skip}</a>
   <div
     class="shell"
@@ -99,7 +99,6 @@
         href="/"
         class="icon-button press brand"
         aria-label={'maincore · ' + $labels.backHome}
-        use:ripple
         data-sveltekit-preload-code="viewport"
       >
         <img src="/favicon.svg" alt="" width="24" height="24" />
@@ -119,7 +118,7 @@
             class="icon-button press"
             aria-label={label}
             aria-current={section === href ? 'page' : undefined}
-            use:ripple={0.24}
+            data-ripple="0.24"
           >
             <Icon name={icon} />
           </a>
@@ -154,7 +153,7 @@
           <span class="build-time"
             ><span lang="en">build time</span><time datetime={buildTime}>{buildTimeLabel}</time></span
           >
-          <a href={githubUrl} class="icon-button press" aria-label="GitHub" title="GitHub" use:ripple>
+          <a href={githubUrl} class="icon-button press" aria-label="GitHub" title="GitHub">
             <Icon name="github" size={17} />
           </a>
         </footer>

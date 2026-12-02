@@ -1,8 +1,7 @@
 <script>
   import { labels } from './labels.js';
   import Meta from './Meta.svelte';
-  import Icon from './Icon.svelte';
-  import { ripple } from './ripple.js';
+  import Icon from '$lib/ui/Icon.svelte';
 
   let { status = 404, message } = $props();
 </script>
@@ -101,7 +100,7 @@
   {/if}
   <h1 id="error-title">{status}</h1>
   <p>{status === 404 ? $labels.notFound : message}</p>
-  <a class="pill tonal press" href="/" use:ripple><Icon name="back" size={18} />{$labels.backHome}</a>
+  <a class="pill tonal press" href="/"><Icon name="back" size={18} />{$labels.backHome}</a>
 </section>
 
 <style>

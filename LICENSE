@@ -5,7 +5,7 @@ Copyright (c) 2026 maincore
 Website implementation code, configuration, scripts, and developer
 instructions are licensed under the MIT License below.
 
-Original editorial content (src/lib/blog/posts/ and original prose on the
+Original editorial content (src/lib/content/blog/ and original prose on the
 About page), including original illustrations
 embedded in those articles unless separately marked, is licensed under
 CC BY-NC-ND 4.0 as described below. This content is excluded from the

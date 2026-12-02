@@ -1,7 +1,6 @@
 <script>
   import Meta from '$lib/site/Meta.svelte';
-  import Icon from '$lib/site/Icon.svelte';
-  import { ripple } from '$lib/site/ripple.js';
+  import Icon from '$lib/ui/Icon.svelte';
 </script>
 
 <Meta
@@ -21,8 +20,8 @@
       则是一件采样乐器。
     </p>
     <div class="links">
-      <a href="/works" class="pill tonal press" use:ripple>看作品 <Icon name="arrow" size={18} /></a>
-      <a href="/about" class="pill press" use:ripple>关于我们</a>
+      <a href="/works" class="pill tonal press">看作品 <Icon name="arrow" size={18} /></a>
+      <a href="/about" class="pill press">关于我们</a>
     </div>
   </div>
 </section>
