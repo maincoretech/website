@@ -148,11 +148,6 @@
   summary::-webkit-details-marker {
     display: none;
   }
-  summary:focus-visible,
-  a:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-  }
   .toggle {
     display: flex;
     margin-inline-start: 4px;

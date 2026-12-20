@@ -54,9 +54,14 @@ body:has(.site) {
 .site time {
   font-variant-numeric: tabular-nums;
 }
-.site :is(a, button):focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
+.site :is(a, button, summary, input):focus {
+  outline: none;
+}
+@media (forced-colors: active) {
+  .site :is(a, button, summary, input):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }
 
 .shell {
@@ -150,15 +155,8 @@ body:has(.site) {
   color: var(--on-tonal);
 }
 .nav .icon-button:focus-visible {
-  outline: none;
   background: var(--accent);
   color: var(--on-accent);
-}
-@media (forced-colors: active) {
-  .nav .icon-button:focus-visible {
-    outline: 2px solid Highlight;
-    outline-offset: -2px;
-  }
 }
 .site a.action {
   color: var(--accent);
@@ -286,11 +284,11 @@ body:has(.site) {
     opacity: 0.08;
   }
 }
-.press:focus-visible::before,
-.press:active::before {
-  opacity: 0.1;
+.press:focus-visible::before {
+  opacity: 0.16;
 }
 .press:active::before {
+  opacity: 0.1;
   transition-duration: 60ms;
 }
 
@@ -347,7 +345,7 @@ body:has(.site) {
     margin-inline: auto;
   }
   .utilities .search .dropdown {
-    --dropdown-gap: calc((var(--header-height) - var(--control-height)) / 2 - 2 * var(--search-outline) - 1px);
+    --dropdown-gap: calc((var(--header-height) - var(--control-height)) / 2 - 1px);
     inset: calc(var(--header-height) + var(--dropdown-gap)) var(--shell-gutter) auto;
     width: min(400px, 100% - 2 * var(--shell-gutter));
     margin-inline: auto;

@@ -195,9 +195,6 @@
     text-decoration: none;
     overflow-wrap: anywhere;
   }
-  .tree-link:focus-visible {
-    outline-offset: -2px;
-  }
   .tree-link[aria-current] {
     background: var(--tonal);
     color: var(--on-tonal);

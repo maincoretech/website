@@ -4,7 +4,7 @@ export const works = [
     name: 'Krose',
     category: 'sample instrument',
     art: '/works/krose.svg',
-    href: 'https://github.com/shiftz300/krose'
+    href: 'https://krose.maincore.work/'
   },
   {
     id: 'hakutaku',

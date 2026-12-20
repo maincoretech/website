@@ -187,7 +187,6 @@
 
 <style>
   .search {
-    --search-outline: 2px;
     position: relative;
     width: min(100%, var(--search-width, 260px));
   }
@@ -217,9 +216,8 @@
   .input::placeholder {
     color: var(--muted);
   }
-  .input:focus-visible {
-    outline: var(--search-outline) solid var(--accent);
-    outline-offset: var(--search-outline);
+  .input:focus {
+    background: color-mix(in srgb, var(--surface) 86%, var(--on-surface));
   }
   .clear {
     position: absolute;
@@ -227,9 +225,6 @@
     border: 0;
     background: transparent;
     color: var(--muted);
-  }
-  .search .clear:focus-visible {
-    outline-offset: -4px;
   }
   .has-query .input {
     padding-inline-end: var(--control-height);
@@ -281,7 +276,6 @@
     overflow-wrap: anywhere;
   }
   .result:focus-visible {
-    outline-offset: -2px;
     background: var(--tonal);
     color: var(--on-tonal);
   }

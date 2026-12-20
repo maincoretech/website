@@ -11,17 +11,10 @@
 <section class="intro" aria-labelledby="home-title" lang="zh-Hans">
   <div class="copy">
     <h1 id="home-title" lang="en">maincore</h1>
-    <p>
-      我们最早是一起玩 Minecraft 的几个朋友，在一台小服务器上搭过一个地球。后来想做自己的视觉小说，sfg
-      开始写故事大纲，shiftz 着手做引擎和图像。
-    </p>
-    <p>
-      现在，我们用 Kēne 把剧本里的对白和演出搬上屏幕，也做一些自己会用的工具。Hakutaku 用来打包游戏资源，Krose
-      则是一件采样乐器。
-    </p>
+    <p>我们是一个非常小的团队，希望做一些好玩的东西</p>
     <div class="links">
-      <a href="/works" class="pill tonal press">看作品 <Icon name="arrow" size={18} /></a>
-      <a href="/about" class="pill press">关于我们</a>
+      <a href="/works" class="pill tonal press">作品 <Icon name="arrow" size={18} /></a>
+      <a href="/about" class="pill press">关于</a>
     </div>
   </div>
 </section>
