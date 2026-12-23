@@ -11,9 +11,16 @@
 }
 
 .contact {
+  --card-arrow-size: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin-block: 0 20px;
-  padding-top: 12px;
-  border-top: 1px solid var(--outline-muted);
+  padding: 12px 18px;
+}
+.contact .card-title {
+  font-size: 1.35rem;
 }
 
 .timeline {

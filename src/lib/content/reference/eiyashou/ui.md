@@ -46,7 +46,7 @@ if (accepted) { ui.show(title) }
 
 <h2 id="extra.unlock"><code>extra.unlock</code></h2>
 
-将资源加入鉴赏列表。`extra.unlock(cg, room, name: "雨后的房间")` 接受背景素材，`extra.unlock(bgm, theme, name: "主题曲")` 接受音乐素材。`name` 是必填的显示名。再次解锁同一个资源只更新名字，列表仍保留一份。鉴赏入口及排序由工程配置决定。[解锁与排序示例](/reference/eiyashou/interface)
+将资源加入鉴赏：`extra.unlock(cg, room, name: "雨后的房间")` 对应背景，`extra.unlock(bgm, theme, name: "主题曲")` 对应音乐，`name` 必填。重复解锁同资源只更新显示名，不重复入表；入口与排序配置见[输入、界面和加载](/reference/eiyashou/interface)。
 
 <h2 id="assets.loading"><code>assets.loading</code></h2>
 
@@ -71,4 +71,4 @@ assets.loading(mode: manual, blocking: false) {
 
 ## 补充说明
 
-输入框对应当前剧本变量，鉴赏解锁对应玩家的持久记录，预加载提示对应场景资源。把输入结果带到另一章时可以用 `public let`；要让玩家在通关后还能回看音乐或 CG，则用 `extra.unlock`。
+输入结果需要跨章保留时用 `public let`；通关后仍保留的鉴赏项走 `extra.unlock` 独立持久化。

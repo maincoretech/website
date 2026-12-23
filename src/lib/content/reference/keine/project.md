@@ -5,32 +5,32 @@ order: 3
 date: 2026-12-03
 ---
 
-## 工程清单与编辑器
+## 工程结构与编辑器
 
-打开包含 `config.yaml` 的目录。新工程可以在欢迎页选择 **New project**，由 Editor 写好第一段对白。Text、Blocks 和 Inspector 共同编辑 `.shou` 源文件。保存时会格式化代码并检查磁盘版本；遇到外部修改时先处理冲突，再写回。
+打开包含 `config.yaml` 的目录即可加载工程；新建可在欢迎页点 **New project**。Text、Blocks、Inspector 共改同一份 `.shou` 文件，保存时自动格式化并校验磁盘版本，有外部改动冲突会先要求处理再写回。
 
-| 想改什么                  | 去哪里                                                            |
-| ------------------------- | ----------------------------------------------------------------- |
-| 工程身份、入口场景        | `config.yaml`。已发布游戏的 `project.id` 应保持稳定               |
-| 剧本和角色对白            | Explorer 中的 `.shou`。按 `⌘/Ctrl+P` 找文件，加 `@` 找场景        |
-| 资源 ID、文件、类型、标签 | Assets 和 `assets.yaml`。按 ID 改引用，或点卡片查看具体脚本位置   |
-| 人物及其显示预设          | Characters 和角色清单；选差分时由 Editor 写入相应站位、尺寸、转场 |
+| 位置                    | 管什么                                                    |
+| ----------------------- | --------------------------------------------------------- |
+| `config.yaml`           | 工程身份与入口场景；已发布游戏的 `project.id` 不要改      |
+| Explorer 里的 `.shou`   | 剧本与对白；`⌘/Ctrl+P` 搜文件，加 `@` 搜场景              |
+| Assets 与 `assets.yaml` | 资源 ID、文件、类型与标签；支持按 ID 改引用和反查脚本位置 |
+| Characters 与角色清单   | 角色及显示预设；选差分时由 Editor 写入站位、尺寸和转场    |
 
-项目配置与语句例子见 [Eiyashou 工程参考](/reference/eiyashou/project)和[基础语法](/reference/eiyashou/syntax)。
+配置字段和语法示例见 [Eiyashou 工程参考](/reference/eiyashou/project) 与[基础语法](/reference/eiyashou/syntax)。
 
-## 导入和估算资源
+## 资源导入与状态
 
-Assets 中的 **Missing** 指已登记路径缺文件，**Unused** 指资源存在但未找到引用，**Unmapped** 指通过 Keep files 移除映射后保留下来的文件。排查「预览能播，打包失败」时，先看清单路径和真实编码，再看它是否满足发行格式。
+Assets 面板里 **Missing** 是清单登记了但磁盘缺文件，**Unused** 是有文件但脚本没引用，**Unmapped** 是选 Keep files 移出映射后留下的文件。遇到「预览能播但打包失败」，先核对清单路径和真实文件编码是否符合发行格式要求。
 
-图片导入使用 WebP；独立音频转换为 Ogg Opus。音视频转换需要可执行的 FFmpeg，批量转换已有资产可用 **Convert all**。资源估算只统计登记文件，包体还包括 Engine、编译剧本、运行库与索引。
+导入默认把图片转成 WebP、独立音频转成 Ogg Opus（音视频转码依赖 `ffmpeg`），批量转换旧素材点 **Convert all**。面板里的体积估算只算已登记素材，最终包体还会包含 Engine、编译剧本、运行库和索引。
 
 ## 迁移旧工程
 
-兼容工程可先运行 `cargo validate` 检查。若要继续编辑，使用一个尚不存在的目标目录，把旧工程转成原生源码。转换会在临时目录完成并校验，成功后才产生目标工程。
+兼容工程可先跑 `cargo validate` 看诊断。转成原生源码时指定一个不存在的输出目录，转换在临时目录完成并校验通过后才落盘：
 
 ```sh
 cargo migrate /path/to/old-game /path/to/new-game
 cargo validate /path/to/new-game
 ```
 
-LetsGal 迁移按源文件组织场景与素材。先核对跨章节跳转、循环与条件分支，再核对镜头时间轴、对白、音画衔接。遇到未知的宿主扩展时，需要在原生脚本中重写相应行为。WebGAL 适配器提供冻结的命令子集，CSS/React 模板或任意 JavaScript 需要另作处理。[迁移参考](/reference/eiyashou/migration) · [兼容范围](https://github.com/maincoretech/keine/blob/df3f6b5d7c95b29a6f73347f6ffd03b71b2f2634/dev/docs/compatibility.md)
+LetsGal 迁移按原文件组织场景和素材，重点核对跨章跳转、循环条件、镜头时间轴、对白和音画衔接，未知宿主扩展需改写为原生脚本。WebGAL 适配器只覆盖冻结的命令子集，CSS / React 模板或自定义 JS 要另行处理。详细对照见[迁移参考](/reference/eiyashou/migration)和[兼容范围说明](https://github.com/maincoretech/keine/blob/df3f6b5d7c95b29a6f73347f6ffd03b71b2f2634/dev/docs/compatibility.md)。

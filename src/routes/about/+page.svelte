@@ -3,6 +3,7 @@
   import Icon from '$lib/ui/Icon.svelte';
   import { contactEmail } from '$lib/site/config.js';
   import { timeline } from '$lib/content/timeline.js';
+  import '$lib/ui/cards.css';
   import './timeline.css';
 
   const shortDate = (date) => date.slice(5).replace('-', '.');
@@ -12,12 +13,15 @@
 <div class="page">
   <h1 class="visually-hidden" lang="en">about</h1>
 
-  <section class="section-heading contact" aria-labelledby="contact-title">
-    <h2 id="contact-title" lang="en">contact</h2>
-    <a class="icon-button action press" href={'mailto:' + contactEmail} aria-label={contactEmail} title={contactEmail}
-      ><Icon name="mail" /></a
-    >
-  </section>
+  <a
+    class="card contact press"
+    href={'mailto:' + contactEmail}
+    aria-label={'contact · ' + contactEmail}
+    title={contactEmail}
+  >
+    <h2 class="card-title" lang="en">contact</h2>
+    <span class="card-arrow"><Icon name="mail" size={18} /></span>
+  </a>
 
   <section aria-labelledby="timeline-title">
     <div class="section-heading">

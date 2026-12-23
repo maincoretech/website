@@ -5,9 +5,9 @@ order: 1
 date: 2026-12-03
 ---
 
-## 工程结构
+## 最小工程目录
 
-把下面四个文件放进同一个目录就能预览。这个工程只有旁白和两个选项，可以先把剧情跑通，再加素材。
+放齐下面四个文件就能跑通预览（纯旁白 + 选项，不依赖任何素材）：
 
 ```text
 my-story/
@@ -20,7 +20,7 @@ my-story/
 
 ## 入口清单
 
-在 `config.yaml` 中指定原生剧本适配器。场景入口默认叫 `start`。
+在 `config.yaml` 中指定原生适配器（默认入口场景为 `start`）：
 
 ```yaml
 title: 雨停之前
@@ -28,11 +28,11 @@ project: { id: before-the-rain-stops }
 adapter: { script: keine }
 ```
 
-把 `{}` 写入 `assets.yaml`，把 `characters: {}` 写入 `characters.yaml`。两个清单都需要存在。
+`assets.yaml` 写 `{}`，`characters.yaml` 写 `characters: {}`，两个文件都必须存在。
 
 ## 第一个场景
 
-将下面这段保存为 `scripts/start.shou`。两条分支各显示一句旁白，之后都接着执行 `story.end()`。
+保存为 `scripts/start.shou`：
 
 ```shou
 scene start {
@@ -45,15 +45,15 @@ scene start {
 }
 ```
 
-入口按 `scene` 后面的 ID 查找。改文件名可以照常运行，若把场景改为 `opening`，也要在 `config.yaml` 加上 `script: { entry: opening }`。同一个场景 ID 在整个工程中只能出现一次。
+入口按 `scene` 后的 ID 查找，和文件名无关。若改名为 `opening`，需在 `config.yaml` 里加 `script: { entry: opening }`。场景 ID 在整个工程内唯一。
 
 ## 校验与运行
 
-在 Kēne 源码仓库执行以下命令，将路径换成刚建的目录。
+在 Kēne 仓库根目录执行（把路径换成实际工程目录）：
 
 ```sh
 cargo validate /path/to/my-story
 cargo dev /path/to/my-story
 ```
 
-也可以在 Editor 打开工程目录，点击 Preview。从 `start` 分别走一遍两个选项，各自会显示不同的末句。要给台词加上说话者和语音，可以接着查[资源与人物](/reference/eiyashou/resources)。
+也可以直接用 Editor 打开目录点 Preview。需要加说话人、图片和语音时，继续看[资源与人物](/reference/eiyashou/resources)。

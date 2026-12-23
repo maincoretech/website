@@ -7,7 +7,7 @@ date: 2026-12-03
 
 ## 资源清单
 
-在工程根目录的 `assets.yaml` 给文件起一个剧本能引用的名字。下例中的 `room` 是背景 ID，因此 `background(room)` 会显示 `assets/room.webp`。路径从工程根目录起算。只要 ID 稳定，移动素材文件后改清单即可。
+根目录 `assets.yaml` 把工程相对路径映射成剧本里用的素材 ID（例如 `background(room)` 对应 `assets/room.webp`）。挪文件只要改清单，剧本不动：
 
 ```yaml
 backgrounds:
@@ -34,13 +34,13 @@ luts:
   warm: assets/warm-lut.webp
 ```
 
-同一类别里，一个文件只登记一次。`tags` 供编辑器整理素材。图像用 WebP，发行用的独立音频用 Ogg Opus。视频的容器和编解码还取决于平台和 Engine 启用的后端，最好用目标设备播放一次。
+同类别里每个文件只登记一次，`tags` 供编辑器筛选。正式发行图片用 WebP、独立音频用 Ogg Opus；视频封装和编码取决于平台与后端，需上目标设备实测。
 
-`voices`、`bgm` 和 `se` 都接受 `gain_db`，范围 −60 到 +12 dB，默认 0 dB。上例中的主题曲会在每次播放时应用 −3 dB 的校准。若只想让曲子在某场对白里轻一些，写 `bgm(theme, volume: 0.5)`。素材校准、剧本音量、玩家音量和淡变会叠乘。
+`voices`、`bgm`、`se` 支持 `gain_db` 增益校准（−60 到 +12 dB，默认 0 dB），全局生效；单次压低音量用剧本参数（如 `bgm(theme, volume: 0.5)`），增益、剧本音量、玩家音量与淡变会叠乘。
 
 ## 人物清单
 
-角色 ID 决定台词前写什么，`name` 决定玩家看到什么。下面这份 `characters.yaml` 允许剧本写 `rin: "早上好。", rin_hello`。颜色值加上引号，以便 YAML 保留井号。
+角色 ID 写在台词前，`name` 是显示名（下面配置支持 `rin: "早上好。", rin_hello`；十六进制颜色需加引号防止 YAML 识别成注释）：
 
 ```yaml
 characters:
@@ -56,8 +56,8 @@ characters:
       height_percent: 85
 ```
 
-`name` 必填。`avatar` 和 `expressions` 都引用 `figures` 的 ID；`expressions` 中数组的次序就是帧序。`display` 供 Editor 插入立绘时生成位置和尺寸。这里写 85 表示视口高度的 85%，生成的剧本对应 `layout: viewport(height: 0.85)`。在剧本里单独显示头像用 `avatar.show(rin_smile)`。
+`name` 必填；`avatar` 和 `expressions` 均引用 `figures` 里的 ID（数组顺序即帧序）。`display` 供 Editor 插入立绘时生成默认布局，例如 `height_percent: 85` 对应 `layout: viewport(height: 0.85)`。剧本里单独显隐头像用 `avatar.show(rin_smile)`。
 
-## 通配符
+## 实例前缀通配
 
-`sprite(rin_body, rin_smile)` 创建名为 `rin_body` 的舞台实例。眼睛和嘴部也可以各占一个实例，统一用 `rin_` 开头，离场时一条 `hide(rin_*)` 全部隐藏。通配符匹配实例 ID 的前缀；清单中叫 `rin_sad` 的图片本身仍可继续使用。[立绘与动态部件](/reference/eiyashou/staging)
+`sprite(rin_body, rin_smile)` 创建舞台实例 `rin_body`。如果把身体、眼睛、嘴部实例都以 `rin_` 命名，退场时一条 `hide(rin_*)` 就能一起清掉。通配符匹配的是实例 ID 前缀，不影响清单里的素材本身；详见[背景、立绘和焦点](/reference/eiyashou/staging)。

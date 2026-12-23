@@ -5,9 +5,9 @@ order: 8
 date: 2026-12-03
 ---
 
-## 组合轨道、关键帧与事件
+## 轨道、关键帧与定时事件
 
-镜头在两秒内向右移动，半秒时响起铃声，一秒时切换屋顶背景。把三个动作写在同一个 `stage.animate` 里，就可以直接从段落开头计算每个时刻。例子用到 `se.bell` 和 `backgrounds.roof`。
+`stage.animate` 在同一时间轴里对齐多条属性轨道和定时事件（下例用到 `se.bell` 和 `backgrounds.roof`）：
 
 ```shou
 stage.animate(rooftop_cut, duration: 2s, blocking: true) {
@@ -23,16 +23,16 @@ stage.animate(rooftop_cut, duration: 2s, blocking: true) {
 "钟声落下，天台已经空了。"
 ```
 
-`track` 改一个目标的一项属性。`key.time` 是轴内的时间点，例如第二个关键帧在第 2 秒到达 `x: 48`。`event.audio` 只在给定时刻触发。对白写在时间轴后，`blocking: true` 让它等到演出完成；需要边移动边说话时改为 `false`。
+`track` 驱动单个目标的一项属性，`key.time` 从时间轴起点起算，`event.*` 在指定时刻触发。`blocking: true` 等整条轴播完再往下走，需要边动边出对白就改 `false`。
 
-## 选择目标和事件
+## 常见目标与事件
 
-| 要对齐的动作                 | 写法                                                  |
-| ---------------------------- | ----------------------------------------------------- |
-| 移动镜头                     | `track(camera, x)`，横向和纵向分别用自己的轨道        |
-| 让立绘淡出                   | `track(character(rin), alpha)`，在两个时间点填 1 和 0 |
-| 移动已有布景层               | `track(scene_layer(roof_layer), y)`，ID 与建层时一致  |
-| 在某一拍修改后期、开始震动   | `event.camera.patch`、`event.camera.shake`            |
-| 在指定时刻放烟、落雪或播声音 | `event.particle`、`event.audio`                       |
+| 用途              | 写法                                               |
+| ----------------- | -------------------------------------------------- |
+| 移动镜头          | `track(camera, x)`，X/Y 分开建轨                   |
+| 立绘淡出          | `track(character(rin), alpha)`，关键帧给 1 和 0    |
+| 移动场景层        | `track(scene_layer(roof_layer), y)`，ID 与建层一致 |
+| 定时改后期 / 起震 | `event.camera.patch`、`event.camera.shake`         |
+| 定时播粒子或音频  | `event.particle`、`event.audio`                    |
 
-`event.scene` 更新舞台图层。故事仍在执行原来的剧本场景。安排章节跳转时写 `goto` 或 `call`。轨道、事件和子项各自接受的字段见[镜头与舞台](/reference/eiyashou/camera#stage.animate)。
+`event.scene` 只换舞台图层、不跳转剧本场景（切场景仍用 `goto` / `call`）。完整字段见[镜头与舞台](/reference/eiyashou/camera#stage.animate)。

@@ -7,42 +7,44 @@ date: 2026-12-03
 
 ## 构建发行目录
 
-在工程的 `config.yaml` 设好稳定的 `project.id`。准备 WebP 图片和 Ogg Opus 独立音频，按实际编码核对。工程能在开发模式下播放 PNG 或 WAV，不代表正式打包会替它转码。
+先在 `config.yaml` 填好稳定的 `project.id`，确保图片为 WebP、独立音频为 Ogg Opus（按真实编码核对，开发模式能播 PNG / WAV 但正式打包不会自动转码）。
+
+在 **Kēne 仓库根目录**执行：
 
 ```sh
 cargo validate /path/to/game
 cargo bundle /path/to/game --output target/bundle/my-game
 ```
 
-这两条命令在 **Kēne 仓库根目录**执行。打包器先校验源工程，编译 Program，收集允许发行的文件；再用游戏身份构建配套的 release Engine，生成 Hakutaku 快照和数据段。只需要打资源包时用 `cargo pack <工程目录> --output <输出目录>`，省去可执行文件组装。
+`cargo bundle` 会校验工程、编译 Program、收集可发行文件，再以该游戏身份构建 release Engine 并生成 Hakutaku 资源包。只需要资源包时直接跑 `cargo pack <工程目录> --output <输出目录>`。
 
-## 发行目录结构
+## 发行目录内容
 
-| 内容                       | 作用                                                              |
-| -------------------------- | ----------------------------------------------------------------- |
-| `keine` 或 `keine.exe`     | 本游戏专用的客户端，启动时打开同包资源                            |
-| `game.haku`、`data/*.taku` | 签名快照、编译后的剧本与游戏资源                                  |
-| `NOTICE`                   | 合并的引擎、字体、原生库及工程声明                                |
-| 平台附件                   | 按平台和 feature 附所需运行库及图标；Linux 可含安装菜单入口的脚本 |
+| 内容                       | 说明                                                          |
+| -------------------------- | ------------------------------------------------------------- |
+| `keine` 或 `keine.exe`     | 该游戏专用客户端，启动时加载同包资源                          |
+| `game.haku`、`data/*.taku` | 签名快照、编译剧本与加密资源                                  |
+| `NOTICE`                   | 合并的引擎、字体、原生库和工程声明                            |
+| 平台附件                   | 对应平台与 feature 所需的运行库和图标；Linux 可附菜单安装脚本 |
 
-`project.icon` 可指向工程内 32–4096 px 的正方形 PNG/WebP（上限 64 MiB）；未指定时使用引擎默认图标。发行时分发整份输出。Linux/Windows 游戏有视频时要检查包内 FFmpeg 运行库，macOS 使用系统原生视频路径。
+`project.icon` 可指定工程内 32–4096 px 的正方形 PNG / WebP（上限 64 MiB），未配置则用引擎默认图标。分发时交付整个输出目录；Linux / Windows 含视频时确认包内带了 FFmpeg 运行库，macOS 走系统原生视频。
 
 ## 身份与密钥
 
-首次有效打包会生成 `<工程>/.keine/publisher.key`，之后复用。也可设置 `KEINE_HAKUTAKU_IDENTITY` 指向工程外的身份文件。私下保留这个文件和稳定的 `project.id`：前者让之后的版本能由同一发行身份签名，后者让游戏继续找到原来的用户数据。槽位还要求剧本 fingerprint 匹配。
+首次有效打包会生成 `<工程>/.keine/publisher.key` 并在后续复用，也可用 `KEINE_HAKUTAKU_IDENTITY` 指定工程外的身份文件。妥善保管私钥和 `project.id`：前者保证后续版本由同一身份签发，后者决定用户存档目录（存档槽还要求剧本 fingerprint 匹配）。
 
-从旧 Hakutaku v1 升级时，用原始资源和原身份在全新目录构建，同时分发新 Engine。若旧发行序号为 41，可这样设置新序号的下限：
+从 Hakutaku v1 升级时，用原始资源和原身份在空目录重打，并同步分发新版 Engine。假设旧发行序号是 41：
 
 ```sh
 KEINE_HAKUTAKU_RELEASE_FLOOR=42 cargo bundle /path/to/game --output target/bundle/my-game-v2
 ```
 
-这个值参与发布端生成序号。0.17.2 的客户端使用 `TrustFirstRelease`，没有持久保存最低可接受版本。轮换签名身份时，新 Engine 与新包需要一起发行。[Hakutaku 更新规则](/reference/hakutaku/build)
+该环境变量只管发布端序号生成；0.17.2 客户端采用 `TrustFirstRelease`，暂不持久化最低版本下限。轮换身份时新 Engine 与新包需同步发布，更多见 [Hakutaku 更新规则](/reference/hakutaku/build)。
 
-## macOS 游戏 app
+## macOS 应用包
 
 ```sh
 bash dev/scripts/bundle-macos.sh /path/to/game "My Game" com.example.my-game
 ```
 
-`Contents/MacOS` 放可执行文件，`Contents/Resources` 放资源和声明。脚本默认 ad hoc 签名。分发签名使用 Keychain 中带私钥的 Developer ID Application 证书；配置 `KEINE_CODESIGN_IDENTITY` 后签名，再配置 `KEINE_NOTARY_PROFILE` 才会提交公证、附加 ticket 并执行 Gatekeeper 检查。Apple 平台证书和游戏的 publisher identity 分别保管。[发行脚本](https://github.com/maincoretech/keine/blob/df3f6b5d7c95b29a6f73347f6ffd03b71b2f2634/dev/scripts/bundle-macos.sh) · [签名与公证流程](https://github.com/maincoretech/keine/blob/df3f6b5d7c95b29a6f73347f6ffd03b71b2f2634/dev/scripts/sign-macos.sh)
+产物把可执行文件放在 `Contents/MacOS`，资源和声明放在 `Contents/Resources`。脚本默认做 ad hoc 签名；正式分发需在 Keychain 备好带私钥的 Developer ID Application 证书，设 `KEINE_CODESIGN_IDENTITY` 签名，再设 `KEINE_NOTARY_PROFILE` 才会提交公证、装订 ticket 并跑 Gatekeeper 检查。Apple 证书与游戏 publisher identity 各自独立保管，流程见 [bundle-macos.sh](https://github.com/maincoretech/keine/blob/df3f6b5d7c95b29a6f73347f6ffd03b71b2f2634/dev/scripts/bundle-macos.sh) 和 [sign-macos.sh](https://github.com/maincoretech/keine/blob/df3f6b5d7c95b29a6f73347f6ffd03b71b2f2634/dev/scripts/sign-macos.sh)。

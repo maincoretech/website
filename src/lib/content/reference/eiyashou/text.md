@@ -5,7 +5,7 @@ order: 11
 date: 2026-12-03
 ---
 
-`goto` 进入下一章，`call` 和 `return` 组织能返回的支线。对白、旁白和选项会自行等待输入，需要额外停顿时可用下面两种等待语句。
+`goto` 切章节，`call` / `return` 走可返回的支线。对白、旁白和选项自带推进点，需要额外停顿时用下面两条等待语句。
 
 <h2 id="goto"><code>goto</code></h2>
 
@@ -117,11 +117,11 @@ date: 2026-12-03
 
 ## 补充说明
 
-`text.style` 自带 `default`、`cinematic`、`"cinematic-centered"`、`literary`、`sharp` 和 `handwritten`。带连字符时记得加引号。其他 ID 可以留给自定义样式，实际有没有这个样式得看使用的运行宿主。
+`text.style` 内建 `default`、`cinematic`、`"cinematic-centered"`、`literary`、`sharp`、`handwritten`（带连字符需加引号）；其他 ID 留给宿主自定义样式。
 
-段落的 `reveal_effect` 可选 `instant`、`smooth_rise`、`classic`、`smooth_drop`、`slide_left`、`slide_right`、`pop`、`flip`、`swing`、`blur`。至少填一个 `reveal_*` 字段，才会创建揭示动画配置。`typewriter_speed` 最小为 0。
+段落 `reveal_effect` 可选 `instant`、`smooth_rise`、`classic`、`smooth_drop`、`slide_left`、`slide_right`、`pop`、`flip`、`swing`、`blur`，至少填一个 `reveal_*` 字段才启用揭示动画；`typewriter_speed` ≥ 0。
 
-`text.float` 默认放在设计空间中心 `(960, 540)`，默认字号是 48，字号必须为正。想让它常驻，可以在显示时写 `blocking: false`，然后写 `text.float.configure(infinite: true)`，等不需要时再用 `text.float.hide()`。
+`text.float` 默认居中 `(960, 540)`、字号 48（须为正）。常驻浮字用 `blocking: false` 配 `text.float.configure(infinite: true)`，结束时调 `text.float.hide()`。
 
 ## 流程与列表
 

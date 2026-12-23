@@ -5,7 +5,7 @@ order: 12
 date: 2026-12-03
 ---
 
-显示一个新对象时，`sprite` 读取初始布局和位置。已经在台上的人物要换脸用 `sprite.update`，平移或调色用 `sprite.transform`。这三条语句的区别在于，省略字段时是采用创建默认值，还是保留对象已有的状态。
+新建对象用 `sprite`（未写字段取默认值）；台上已有对象换图用 `sprite.update`，改变换或滤镜用 `sprite.transform`（两者均保留未传字段）。
 
 <h2 id="background"><code>background</code></h2>
 
@@ -141,19 +141,19 @@ date: 2026-12-03
 
 ## 补充说明
 
-创建时可用 `x`、`y`、`alpha`、`scale`、`scale_x`、`scale_y`、`rotation`、`blur`、`width`、`height` 设初始变换，与后面的 transform 同名。`scale` 大于 0，会同时设两条轴，所以要和 `scale_x` / `scale_y` 二选一。
+创建时可用 `x`、`y`、`alpha`、`scale`、`scale_x`、`scale_y`、`rotation`、`blur`、`width`、`height` 设初始变换，与 transform 同名。`scale`（> 0）同时设两轴，与 `scale_x` / `scale_y` 互斥。
 
-创建 `background` 时可以给变换，颜色要通过 `background.transform` 改。两者都不接 `light`。镜头和关键帧使用各轴字段。
+`background` 创建时可带变换，调色走 `background.transform`，两者均不接 `light`。镜头和关键帧只用分轴字段。
 
-`background`、`sprite` 和 `hide` 默认 `blocking: true`，过渡默认 `instant`。`background(none)` 清掉背景时省去初始变换。新建 `sprite` 时，默认值为 `position: center`、`z: 0`、`blend: alpha`、`light: true`。混合方式可用 `alpha`、`add`、`multiply` 或 `screen`，层级 `z` 为 32 位整数。`move` 接受 `left`、`center`、`right`，也接受它们带括号的形式。省略时长时立刻移动。
+`background`、`sprite`、`hide` 默认 `blocking: true`、过渡 `instant`；`background(none)` 不带初始变换。新建 `sprite` 默认 `position: center`、`z: 0`（32 位整数）、`blend: alpha`（可选 `alpha` / `add` / `multiply` / `screen`）、`light: true`。`move` 接受 `left` / `center` / `right` 及其带参形式，省略时长立即移动。
 
-`sprite.transform` 和 `background.transform` 至少写一个变换或滤镜字段。`duration`、`easing` 作用于变换。`brightness`、`contrast`、`saturation`、`light` 立即应用，只设颜色或光照时不能给非零 `duration`。这里的 `x` 和 `y` 会直接设定偏移。
+`sprite.transform` 和 `background.transform` 至少写一个变换或滤镜字段；`duration` / `easing` 只作用于变换，`brightness`、`contrast`、`saturation`、`light` 立即生效（仅改颜色或光照时不能给非零 `duration`）。这里的 `x` / `y` 直接设绝对偏移。
 
-`transition` 可以直接用 `instant`，也可以从这些带时长的过渡里选 `fade(300ms)`、`slide_from_left(300ms)`、`slide_from_right(300ms)`、`crossfade(300ms)`、`wipe(300ms)`、`dissolve(300ms)`。`easing` 可用 `linear`、`ease_in`、`ease_out`、`ease_in_out`、`in_out_quad`、`out_cubic`、`in_out_cubic`、`out_back`、`out_bounce`。
+`transition` 可选 `instant` 或带时长的 `fade(...)`、`slide_from_left(...)`、`slide_from_right(...)`、`crossfade(...)`、`wipe(...)`、`dissolve(...)`。`easing` 可选 `linear`、`ease_in`、`ease_out`、`ease_in_out`、`in_out_quad`、`out_cubic`、`in_out_cubic`、`out_back`、`out_bounce`。
 
-`sprite.animate` 和 `sprite.transition` 的内建预设包括 `enter`、`exit`、`shake`、`enter_from_bottom`、`enter_from_left`、`enter_from_right`、`move_front_and_back`、`blur`、`old_film`、`dot_film`、`reflection_film`、`glitch_film`、`rgb_film`、`godray_film`、`remove_film`、`shockwave_in`、`shockwave_out`。自定义 ID 用引号包起来。`sprite.transition` 要清掉进出预设时，给 `enter` 或 `exit` 填 `none`。
+`sprite.animate` 与 `sprite.transition` 内建预设：`enter`、`exit`、`shake`、`enter_from_bottom`、`enter_from_left`、`enter_from_right`、`move_front_and_back`、`blur`、`old_film`、`dot_film`、`reflection_film`、`glitch_film`、`rgb_film`、`godray_film`、`remove_film`、`shockwave_in`、`shockwave_out`；自定义 ID 加引号。`sprite.transition` 传 `none` 清空对应预设。
 
-`frame` 必须给 `duration`，可以再填 `easing` 以及 `x`、`y`、`alpha`、`scale_x`、`scale_y`、`rotation`、`blur`、`width`、`height`。一帧里只填时间，就会在这段时间里保持原状态。`sprite.focus.configure` 的三组 `style(...)` 各自可设 `scale`、`brightness`、`saturation`、`contrast`、`blur`、`alpha`。
+`frame` 必填 `duration`，可选 `easing` 及 `x`、`y`、`alpha`、`scale_x`、`scale_y`、`rotation`、`blur`、`width`、`height`（只填时长即保持原状态）。`sprite.focus.configure` 的三组 `style(...)` 各自支持 `scale`、`brightness`、`saturation`、`contrast`、`blur`、`alpha`。
 
 | 序列模式      | 参数和计时                                                            | 用例                     |
 | ------------- | --------------------------------------------------------------------- | ------------------------ |

@@ -71,17 +71,17 @@ date: 2026-12-03
 
 ## 补充说明
 
-镜头目标从 `scene`、`characters`、`all`、`none` 中选。可用的九个变换字段是 `x`、`y`、`alpha`、`scale_x`、`scale_y`、`rotation`、`blur`、`width`、`height`。`camera.move` 至少带一个变换、后期或 `shake` 字段。镜面破碎和速度线可以只提交要改的字段。
+镜头目标可选 `scene`、`characters`、`all`、`none`。九个变换字段：`x`、`y`、`alpha`、`scale_x`、`scale_y`、`rotation`、`blur`、`width`、`height`。`camera.move` 至少带一个变换、后期或 `shake` 字段；镜面破碎和速度线均支持稀疏更新。
 
-`tween: [x, blur_amount]` 会对传入的这两个数值做补间。省略列表时按整条命令补间，`tween: []` 立即应用且不额外阻塞。未知或重复的通道、离散字段都会报错。通道名与数值变换或后期字段对应。嵌套震动用 `shake_amplitude`、`shake_frequency`。`lut_preset`、`color_tone` 和布尔开关直接应用。
+`tween: [x, blur_amount]` 仅对列出的已传数值做补间；省略时整条命令补间，`tween: []` 立即生效且不额外阻塞。传未知、重复或离散通道会报错。嵌套震动通道名为 `shake_amplitude`、`shake_frequency`；`lut_preset`、`color_tone` 和布尔字段直接生效。
 
-`shake: shake(...)` 可给 `amplitude`、`frequency`、`duration`、`axis`、`falloff`、`amplitude_randomness` 和 `frequency_randomness`。阻塞选项写在外层镜头命令。
+`shake: shake(...)` 支持 `amplitude`、`frequency`、`duration`、`axis`、`falloff`、`amplitude_randomness`、`frequency_randomness`，阻塞控制写在外层命令。
 
-`axis` 可用 `x`、`y` 或 `both`，`falloff` 可用 `linear` 或 `exponential`。两个 `*_randomness` 在 0–1 之间，`amplitude` 最小为 0。时间轴事件 `event.camera.shake` 也用这些轴、衰减和随机量，`frequency` 要大于 0。
+`axis` 可选 `x` / `y` / `both`，`falloff` 可选 `linear` / `exponential`，`*_randomness` 范围 0–1，`amplitude` ≥ 0，`frequency` > 0（`event.camera.shake` 同理）。
 
 ## `camera.effect` 字段
 
-这张表里的后期字段可以写进 `camera.effect`，也能与变换一起写进 `camera.move`。只填要改的值。除了 `focal_distance`、`lut_preset`、`color_tone` 以及三个布尔字段 `godray_parallel`、`speed_lines_radial`、`speed_lines_region_ellipse`，其余都填数值。`focal_distance` 和 `lut_preset` 可以用 `none` 清除，色调选 `none`、`grayscale` 或 `sepia`，布尔值写 `true` 或 `false`。`duration`、`easing`、`blocking` 和 `tween` 见上文的公共控制字段。
+下表后期字段均可用于 `camera.effect` 和 `camera.move`（稀疏更新）。除 `focal_distance`、`lut_preset`、`color_tone` 及三个布尔字段（`godray_parallel`、`speed_lines_radial`、`speed_lines_region_ellipse`）外均为数值；`focal_distance` 与 `lut_preset` 传 `none` 清除，`color_tone` 可选 `none` / `grayscale` / `sepia`。公共控制字段 `duration`、`easing`、`blocking`、`tween` 见上文。
 
 | 效果组         | 完整字段名                                                                                                                                                                                                                                                                                                                          |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -99,11 +99,11 @@ date: 2026-12-03
 | 镜面破碎       | `mirror_shatter_intensity`、`mirror_shatter_center_x`、`mirror_shatter_center_y`、`mirror_shatter_spread`、`mirror_shatter_seed`                                                                                                                                                                                                    |
 | 速度线         | `speed_lines_intensity`、`speed_lines_radial`、`speed_lines_density`、`speed_lines_angle`、`speed_lines_speed`、`speed_lines_center_x`、`speed_lines_center_y`、`speed_lines_region_ellipse`、`speed_lines_region_x`、`speed_lines_region_y`、`speed_lines_region_width`、`speed_lines_region_height`、`speed_lines_region_feather` |
 
-看到 `center_x/y` 时，要按该特效自己的坐标用法理解。示例的 0.5 和立绘设计空间里的 0.5 像素不是一回事。镜面破碎和速度线可用 `event.camera.patch` 立即设置，时间轴的 `track` 不接受这些通道。
+各特效的 `center_x/y` 遵循各自坐标系，不等于 1920×1080 像素坐标。镜面破碎和速度线可用 `event.camera.patch` 定时设置，时间轴 `track` 不接受这些通道。
 
 ## 舞台遮罩的模式与字段
 
-创建或更新遮罩用 `stage.mask.show(id, ...)`，关闭用 `stage.mask.hide(id, ...)`。`mode` 可选 `overlay` 或 `clip`，`plane` 可选 `behind_scene`、`bottom`、`top` 或 `topmost`。`scope` 可选 `scene`、`characters`、`all` 或 `selected`。选 `selected` 时，把要覆盖的对象写进 `targets: [id, ...]`。
+`stage.mask.show(id, ...)` 创建或更新遮罩，`stage.mask.hide(id, ...)` 关闭。`mode`：`overlay` / `clip`；`plane`：`behind_scene` / `bottom` / `top` / `topmost`；`scope`：`scene` / `characters` / `all` / `selected`（选 `selected` 时需传 `targets: [id, ...]`）。
 
 | 类别         | 合法字段与值                                                                                                                                  |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -114,7 +114,7 @@ date: 2026-12-03
 | 后处理       | `blur`、`vignette_amount`、`vignette_size`、`noise_amount`、`noise_size`、`hue`、`saturation`、`brightness`                                   |
 | 播放         | `duration`、`blocking`                                                                                                                        |
 
-颜色用 `rgba(r, g, b, a)`。遮罩的 `image` 和 `texture` 都从 `assets.yaml` 的 `particles` 类别读。下面的 `iris_mask` 是形状图，`paper_grain` 是填充纹理；若把它们只登记在 `figures` 下，校验会报缺少 Particle 资源。写 `none` 清掉对应项。
+颜色用 `rgba(r, g, b, a)`；`image` 和 `texture` 均查 `assets.yaml` 的 `particles` 类别（仅登记在 `figures` 会报缺少 Particle 资源），传 `none` 清除。
 
 ```shou
 stage.mask.show(vignette, mode: overlay, plane: top, scope: all, shape: rectangle, fill_mode: gradient, gradient_start: rgba(0, 0, 0, 0), gradient_end: rgba(0, 0, 0, 1), gradient_direction: 90),

@@ -26,7 +26,7 @@ date: 2026-12-03
 
 <h2 id="vocal.play"><code>vocal.play</code> / <code>vocal.stop</code></h2>
 
-单独播放语音时用 `vocal.play(rin_hello, volume: 0.8)`，停止时用 `vocal.stop()`。语音恰好对应某句对白时，可直接把 `voices` 素材 ID 放在台词后。[对白用例](/reference/eiyashou/dialogue)
+单独播语音用 `vocal.play(rin_hello, volume: 0.8)`，停播用 `vocal.stop()`；随对白播放直接把 `voices` ID 挂在台词后即可，见[对白与文字](/reference/eiyashou/dialogue)。
 
 <h2 id="video"><code>video</code></h2>
 
@@ -69,4 +69,4 @@ date: 2026-12-03
 
 ## 补充说明
 
-可直接使用的预设有 `LIGHT_SNOW`、`MODERATE_SNOW`、`HEAVY_SNOW`、`LIGHT_RAIN`、`MODERATE_RAIN`、`HEAVY_RAIN`、`FIREFLY` 和 `FALLEN_LEAVES`。雨雪预设包含缓慢变化的阵风，显式指定 `wind` 后改用固定横向风速。在时间轴中按节拍启动粒子时，允许的参数见 [event.particle](/reference/eiyashou/camera#event.particle)。
+内建预设：`LIGHT_SNOW`、`MODERATE_SNOW`、`HEAVY_SNOW`、`LIGHT_RAIN`、`MODERATE_RAIN`、`HEAVY_RAIN`、`FIREFLY`、`FALLEN_LEAVES`。雨雪预设自带缓慢阵风，显式填 `wind` 后改为固定横向风速；时间轴内触发粒子见 [`event.particle`](/reference/eiyashou/camera#event.particle)。

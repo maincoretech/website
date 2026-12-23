@@ -5,9 +5,9 @@ order: 7
 date: 2026-12-03
 ---
 
-## 选镜头目标与补间字段
+## 镜头目标与补间
 
-让布景横移，同时把背景虚化，可以把位置和后期字段写在同一条 `camera.move`。下面的目标是 `scene`，人物层保持原来的镜头。需要人物和布景一起移动时改用 `all`。在 `tween` 中明确列出要渐变的数值，其他给定字段随即生效。
+`camera.move` 支持在同一步里写变换和后期字段：目标选 `scene` 只动布景，选 `all` 连人物一起动；`tween` 指定需要补间的字段，未列出的立即生效：
 
 ```shou
 camera.move(scene, x: 120, scale_x: 1.05, blur_amount: 2, tween: [x, blur_amount], duration: 1s),
@@ -18,7 +18,7 @@ camera.bind(rin_stage, distance: 1.5),
 camera.unbind(rin_stage, distance: 1.5)
 ```
 
-镜面破碎和速度线也能用 `camera.effect` 写。它与 `camera.move` 共用后期字段，只提交要改的值即可。`focal_distance`、`lut_preset` 可用 `none` 清掉。同时改几个效果仍算一次 Action。
+`camera.effect` 与 `camera.move` 共用后期字段，做稀疏更新（镜面破碎、速度线也在里面），`focal_distance` 和 `lut_preset` 传 `none` 清除，一次可改多项：
 
 ```shou
 camera.effect(all, speed_lines_intensity: 0.6, speed_lines_radial: true),
@@ -28,15 +28,13 @@ camera.move(all, x: 20, shake: shake(amplitude: 4, frequency: 2),
 camera.reset(all, duration: 300ms, easing: ease_out, blocking: true)
 ```
 
-在命令里嵌套 `shake` 时，省略震动时长就沿用外层 `duration`。振幅、频率和时长都要能确定。如果已经在震动，`shake_amplitude` / `shake_frequency` 会从当前值补间，频率变化也会连续累计相位。第一次震动会直接用指定的振幅和频率，时长表示要震多久。
+嵌套 `shake(...)` 省略时长时沿用外层 `duration`，振幅、频率和时长都须可确定。已在震动时，`shake_amplitude` / `shake_frequency` 从当前值补间并保持相位连续；首次起震直接按设定值跑完 `duration`。
 
-`camera.reset` 会恢复目标镜头和全部特效，立刻停止震动，视差和镜头绑定则继续保留。省略时长就立即恢复，阻塞只在整组末尾等一次。
+`camera.reset` 重置变换与全部后期并立刻停震（保留视差和镜头绑定），省略时长则立即生效，阻塞只在整组结束等一次。
 
 ## 时长、阻塞与关闭效果
 
-给 `camera.move` 或 `camera.effect` 写 `duration`，意思是用多长时间走到目标。到达后仍会保留那个值。省略时长或写 `0ms` 就立刻生效。
-
-用 `blocking: false` 可以让剧本继续，下一条同一镜头的命令也可能把还在跑的补间换掉。需要先淡入再淡出，可以等第一条完成、插一条 `wait`，或把两段都写进时间轴。
+`duration` 决定过渡时间（省略或 `0ms` 为立即生效），到达目标值后保持。设 `blocking: false` 不阻塞剧本，后续同目标镜头命令可能顶掉未跑完的补间；需要淡入再淡出时用阻塞 + `wait` 或写进时间轴：
 
 ```shou
 camera.effect(scene, bloom_intensity: 0.6, duration: 500ms, blocking: true),
@@ -44,13 +42,13 @@ wait(1s),
 camera.effect(scene, bloom_intensity: 0, duration: 500ms, blocking: true)
 ```
 
-`tween` 只对传进来并且列出的数值做补间，其他字段立即应用。LUT、色调预设和布尔开关都是离散值。渐渐关闭连续效果时，把强度补间到 0 就行。
+`tween` 只作用于传入的数值字段；LUT、色调预设和布尔开关离散生效，关闭连续效果把强度补间回 0 即可。
 
-`lut_preset: "warm"` 用的是 `assets.yaml` 里的 `luts.warm`，还得给非零 `lut_intensity`。着色器读取 256×16 的 16³ LUT 横向图集。R 沿格内横轴，G 沿纵轴，B 按从左到右的 16 个切片排。
+`lut_preset: "warm"` 引用 `assets.yaml` 的 `luts.warm`（需配非零 `lut_intensity`）。着色器按 256×16 的 16³ 横向图集采样：格内横轴 R、纵轴 G、从左到右 16 切片为 B。
 
-## 给单个立绘加遮罩
+## 单立绘遮罩
 
-先把实例放上舞台。例如 `sprite(rin_stage, rin_smile)` 创建的 ID 是 `rin_stage`。下面将椭圆裁切限制在这个实例上；移除遮罩时传的是遮罩自己的名字 `iris`。
+先创建舞台实例（如 `rin_stage`），再用 `scope: selected` + `targets` 限定裁切对象；隐藏时传遮罩自身的 ID（`iris`）：
 
 ```shou
 stage.mask.show(iris, mode: clip, plane: topmost, scope: selected, targets: [rin_stage], shape: ellipse, center_x: 50, center_y: 45, opacity: 0.7, color: rgba(1, 0, 0, 0.8), duration: 300ms),
